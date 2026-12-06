@@ -278,7 +278,7 @@ export function Shield3DCanvas() {
   const pointerRef = useRef({ x: 0, y: 0 });
 
   return (
-    <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+    <div style={{ width: "100%", maxWidth: "100%", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div
         className="hero__canvas-3d"
         onPointerMove={(e) => {

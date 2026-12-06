@@ -194,10 +194,19 @@
   align-items: center;
 }
 
+.hero__grid > *,
+.about__grid > *,
+.contact-panel > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .hero__badge {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.55rem;
+  max-width: 100%;
   padding: 0.38rem 0.85rem;
   border-radius: 999px;
   border: 1px solid var(--border-electric);
@@ -914,11 +923,15 @@
   .hero__grid,
   .about__grid,
   .contact-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero__emblem-wrap {
     order: -1;
-    padding: 0.5rem;
+    padding: 0.25rem;
+    width: 100%;
+  }
+  .hero__canvas-3d {
+    height: 340px;
   }
   .hero__emblem-frame {
     width: min(260px, 100%);
@@ -931,6 +944,9 @@
 }
 
 @media (max-width: 768px) {
+  .hero__canvas-3d {
+    height: 300px;
+  }
   .hero__meta-strip,
   .projects-grid,
   .certs-grid,
@@ -938,7 +954,7 @@
   .social-grid,
   .repos-grid,
   .admin-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .contact-panel {
     padding: 1.5rem;
