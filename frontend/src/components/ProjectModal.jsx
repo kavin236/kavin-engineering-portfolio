@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Box, ExternalLink, Image as ImageIcon, Layers, Wrench, X } from "lucide-react";
 import { resolveMediaUrl } from "../api/client";
+import { WebGLGuard } from "./three/WebGLGuard";
 
 const ProjectHardware3D = lazy(() =>
   import("./three/ProjectHardware3D").then((mod) => ({ default: mod.ProjectHardware3D }))
@@ -77,9 +78,35 @@ export function ProjectModal({ project, onClose }) {
 
         {viewMode === "3d" ? (
           <div style={{ marginBottom: "1.25rem" }}>
-            <Suspense fallback={<div style={{ height: 240, display: "grid", placeItems: "center", color: "var(--text-muted)" }}>Loading 3D simulation...</div>}>
-              <ProjectHardware3D slug={project.slug} />
-            </Suspense>
+            <WebGLGuard
+              fallback={
+                <div
+                  style={{
+                    borderRadius: "var(--radius-md)",
+                    border: "1px solid var(--border-subtle)",
+                    background: "rgba(9, 17, 34, 0.85)",
+                    padding: "1.5rem",
+                    textAlign: "center",
+                    color: "var(--text-silver)",
+                  }}
+                >
+                  <p style={{ margin: "0 0 0.85rem", fontSize: "0.92rem" }}>
+                    Interactive 3D hardware simulation requires WebGL and active motion settings on this device.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-outline-blue btn-sm"
+                    onClick={() => setViewMode("visual")}
+                  >
+                    Switch to Project Visual
+                  </button>
+                </div>
+              }
+            >
+              <Suspense fallback={<div style={{ height: 240, display: "grid", placeItems: "center", color: "var(--text-muted)" }}>Loading 3D simulation...</div>}>
+                <ProjectHardware3D slug={project.slug} />
+              </Suspense>
+            </WebGLGuard>
           </div>
         ) : (
           project.image_url && (
