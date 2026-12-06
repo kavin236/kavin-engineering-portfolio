@@ -34,6 +34,6 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://kavin-engineering-portfolio.vercel.app
+        value: https://kavin236.github.io
       - key: FRONTEND_ADMIN_URL
-        value: https://kavin-engineering-portfolio.vercel.app/#/admin
+        value: https://kavin236.github.io/kavin-engineering-portfolio/#/admin

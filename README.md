@@ -2,51 +2,33 @@
 
 A responsive **Three.js / React Three Fiber** 3D engineering portfolio and server-secured CMS built for **Kavin M** (First-Year B.E. Electronics & Communication Engineering student at KPR Institute of Engineering and Technology).
 
-## Production Hosting Architecture
+## Architecture Overview
 
-- **Source Repository**: GitHub (`kavin236/kavin-engineering-portfolio`) with CI checks ([ci.yml](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/.github/workflows/ci.yml)).
-- **Frontend Hosting**: **Vercel** ([vercel.json](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/vercel.json)) automatically builds `frontend/` on every push to `main` and preserves the previous production deployment if a build fails.
-- **Public Independence**: All 6 project visuals and 7 verified `.jpg` certificates are bundled under `frontend/public/` so the public portfolio renders independently even without an active backend.
-- **Managed Cloud Backend**: Deploy `backend/Dockerfile` to **Railway** or **Render** (or use **Supabase** in `supabase/`) over HTTPS for server-side Admin authentication, 3-attempt login lockout, JPG conversion uploads, and `kavin236k@gmail.com` security alert emails via Resend/SMTP.
-
----
-
-## 1. Vercel Deployment Configuration
-
-1. Import `kavin236/kavin-engineering-portfolio` into **Vercel** (uses root [vercel.json](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/vercel.json) automatically).
-2. Suggested project name: `kavin-engineering-portfolio` (`kavin-portfolio.vercel.app` is already taken; `kavin-engineering-portfolio.vercel.app` and `kavin-m-portfolio.vercel.app` were checked as available).
-3. In Vercel **Project Settings → Environment Variables**, set `VITE_API_BASE_URL` to your HTTPS cloud backend URL (e.g., `https://your-backend.up.railway.app`) for Admin Login & live CMS edits.
+- **Source & Static Hosting**: GitHub (`kavin236/kavin-engineering-portfolio`) + **GitHub Pages** automated via [deploy-pages.yml](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/.github/workflows/deploy-pages.yml).
+- **Public Independence**: All 6 project visuals and 7 verified `.jpg` certificates are bundled under `frontend/public/` so public visitors can inspect the entire portfolio independently with no local server or backend required.
+- **Cloud Backend (`backend/` & `supabase/`)**: FastAPI (`backend/Dockerfile` / `backend/render.yaml`) or Supabase (`supabase/`) for server-side Admin authentication, 3-attempt lockout, automatic `.jpg` conversion uploads, LinkedIn webhook sync, and `kavin236k@gmail.com` security alerts.
 
 ---
 
-## 2. Cloud Backend Environment Variables
-
-Set these strictly on your cloud backend host (never commit `.env` to GitHub):
-
-- `ENVIRONMENT=production`
-- `COOKIE_SECURE=true`
-- `COOKIE_SAMESITE=none`
-- `TRUST_PROXY_HEADERS=true`
-- `ADMIN_USERNAME=Kavin M`
-- `ADMIN_PASSWORD_HASH=<scrypt hash generated via manage_admin.py>`
-- `JWT_SECRET=<random 48+ char secret>`
-- `RECOVERY_SECRET=<random 48+ char secret>`
-- `WEBHOOK_SYNC_SECRET=<random 36+ char secret>`
-- `ALERT_EMAIL=kavin236k@gmail.com`
-- `RESEND_API_KEY=<your Resend API key>` (or `SMTP_*`)
-- `ALLOWED_ORIGINS=https://kavin-engineering-portfolio.vercel.app`
-- `FRONTEND_ADMIN_URL=https://kavin-engineering-portfolio.vercel.app/#/admin`
-
----
-
-## 3. Local Verification
+## 1. Local Development
 
 ```powershell
-# Backend security tests
+# Backend
 cd backend
-.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe manage_admin.py init-secrets
+.\.venv\Scripts\python.exe manage_admin.py set-password
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 
-# Frontend Vercel production build test
+# Frontend
 cd ../frontend
-$env:VERCEL="1"; npm.cmd run build
+npm.cmd install
+npm.cmd run dev
 ```
+
+---
+
+## 2. GitHub Pages + Cloud Backend Setup
+
+1. In GitHub repository **Settings → Pages**, set **Source** to **GitHub Actions**.
+2. Push to `main` — GitHub Actions automatically runs backend tests (`pytest -v`), builds `frontend/dist/`, and deploys to GitHub Pages (preserving the existing live site if any check fails).
+3. To enable live Admin Login on the published site, deploy `backend/` to an HTTPS host (Render/Railway/Supabase), set `ALLOWED_ORIGINS=https://kavin236.github.io`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, and set repository variable `VITE_API_BASE_URL` in GitHub **Settings → Secrets and variables → Actions → Variables**.

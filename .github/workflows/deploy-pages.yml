@@ -1,10 +1,18 @@
-name: CI Verification Checks
+name: Verify, Build and Deploy to GitHub Pages
 
 on:
   push:
     branches: ["main"]
-  pull_request:
-    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   test-backend:
@@ -22,7 +30,7 @@ jobs:
           pip install -r requirements.txt
           pytest -v
 
-  build-frontend:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +39,9 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies, build Vercel production bundle, and verify assets
+      - name: Install dependencies, build React app, and verify static assets
         working-directory: frontend
         env:
-          VERCEL: "1"
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
           npm ci
@@ -42,3 +49,16 @@ jobs:
           test -f dist/index.html
           test -f dist/images/staircase-lamp.jpg
           test -f dist/certificates/matlab-onramp.jpg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: [test-backend, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
