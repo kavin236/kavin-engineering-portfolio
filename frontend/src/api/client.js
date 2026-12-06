@@ -23,7 +23,7 @@ export function resolveMediaUrl(url) {
     return getApiUrl(url);
   }
   if (url.startsWith("/images/") || url.startsWith("/certificates/")) {
-    return `.${url}`;
+    return `${import.meta.env.BASE_URL}${url.slice(1)}`;
   }
   return url;
 }

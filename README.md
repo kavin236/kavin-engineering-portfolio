@@ -1,57 +1,52 @@
 # Kavin M – Immersive 3D Engineering Portfolio & Secure Admin CMS
 
-A responsive **Three.js / React Three Fiber** 3D portfolio and server-secured CMS built for **Kavin M** (First-Year B.E. Electronics & Communication Engineering student at KPR Institute of Engineering and Technology).
+A responsive **Three.js / React Three Fiber** 3D engineering portfolio and server-secured CMS built for **Kavin M** (First-Year B.E. Electronics & Communication Engineering student at KPR Institute of Engineering and Technology).
 
-## Architecture Overview
+## Production Hosting Architecture
 
-- **`frontend/` (React 19 + Vite + Three.js / React Three Fiber)**:
-  - Interactive 3D metallic shield with beveled center star, mouse-tracked rotation, floating 3D electronic components (resistor, electrolytic capacitor, microcontroller), interactive 3D circuit board, live time-domain oscilloscope monitor, and 3D hardware project simulations (with automatic WebGL / mobile reduced-motion fallback).
-  - Deployable as a static production build to **GitHub Pages** via [deploy-pages.yml](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/.github/workflows/deploy-pages.yml).
-- **`backend/` (FastAPI + SQLite / Docker)**:
-  - Server-side `scrypt` password hashing, `HttpOnly` JWT session cookies, double-submit CSRF tokens, persistent 3-attempt login lockout, IP sliding-window rate limiting, one-time email recovery tokens, multi-format certificate uploads (`PNG`, `JPG`, `WEBP`, `GIF`, `BMP`, `AVIF`, `PDF`), and security alert emails (`"Security Alert – Portfolio Admin Login"`) to `kavin236k@gmail.com`.
-- **`supabase/` (Managed Cloud Option)**:
-  - [001_portfolio_schema.sql](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/supabase/migrations/001_portfolio_schema.sql): Postgres schema, public read-only / admin write-only Row-Level Security (RLS), and `portfolio-assets` Storage policies.
-  - [admin-auth-guard/index.ts](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/supabase/functions/admin-auth-guard/index.ts): Edge Function enforcing server-side 3-attempt lockout and Resend security alert emails.
+- **Source Repository**: GitHub (`kavin236/kavin-engineering-portfolio`) with CI checks ([ci.yml](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/.github/workflows/ci.yml)).
+- **Frontend Hosting**: **Vercel** ([vercel.json](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/vercel.json)) automatically builds `frontend/` on every push to `main` and preserves the previous production deployment if a build fails.
+- **Public Independence**: All 6 project visuals and 7 verified `.jpg` certificates are bundled under `frontend/public/` so the public portfolio renders independently even without an active backend.
+- **Managed Cloud Backend**: Deploy `backend/Dockerfile` to **Railway** or **Render** (or use **Supabase** in `supabase/`) over HTTPS for server-side Admin authentication, 3-attempt login lockout, JPG conversion uploads, and `kavin236k@gmail.com` security alert emails via Resend/SMTP.
 
 ---
 
-## 1. Local Development Setup
+## 1. Vercel Deployment Configuration
 
-### Backend
-```powershell
-cd backend
-.\.venv\Scripts\python.exe manage_admin.py init-secrets
-.\.venv\Scripts\python.exe manage_admin.py set-password
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
-```
-
-### Frontend
-```powershell
-cd frontend
-npm.cmd install
-npm.cmd run dev
-```
-
-Open `http://localhost:5173` for the public portfolio and `http://localhost:5173/#/admin` for the Admin Dashboard.
+1. Import `kavin236/kavin-engineering-portfolio` into **Vercel** (uses root [vercel.json](file:///C:/Users/kavin/.gemini/antigravity/scratch/kavin-portfolio/vercel.json) automatically).
+2. Suggested project name: `kavin-engineering-portfolio` (`kavin-portfolio.vercel.app` is already taken; `kavin-engineering-portfolio.vercel.app` and `kavin-m-portfolio.vercel.app` were checked as available).
+3. In Vercel **Project Settings → Environment Variables**, set `VITE_API_BASE_URL` to your HTTPS cloud backend URL (e.g., `https://your-backend.up.railway.app`) for Admin Login & live CMS edits.
 
 ---
 
-## 2. Permanent Cloud Hosting (No Local Computer Needed)
+## 2. Cloud Backend Environment Variables
 
-### A. Publish Frontend to GitHub Pages
-1. Authorize GitHub CLI (`gh auth login --web`) and create/push `kavin236/kavin-engineering-portfolio`.
-2. In your GitHub repo **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. In **Settings → Secrets and variables → Actions → Variables**, add `VITE_API_BASE_URL` pointing to your HTTPS cloud backend URL.
+Set these strictly on your cloud backend host (never commit `.env` to GitHub):
 
-### B. Host Backend in the Cloud (Free-Tier Notes)
-- **Option 1: Supabase** — Free tier includes Postgres DB, Auth, Storage, and Edge Functions (pauses after 7 days of zero traffic unless pinged). Run `supabase/migrations/001_portfolio_schema.sql`, deploy `admin-auth-guard`, and set `RESEND_API_KEY`.
-- **Option 2: Render / Railway (FastAPI Container)** — Deploy `backend/Dockerfile` with `backend/render.yaml` over HTTPS (`COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, `TRUST_PROXY_HEADERS=true`, `ALLOWED_ORIGINS=https://kavin236.github.io`), and configure `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `RECOVERY_SECRET`, and `RESEND_API_KEY` or `SMTP_*` in cloud environment variables. Note: Render free web instances spin down after ~15 minutes of inactivity and wake in ~30 seconds on request, and free disks require persistent volume or external DB/Storage if upgraded.
+- `ENVIRONMENT=production`
+- `COOKIE_SECURE=true`
+- `COOKIE_SAMESITE=none`
+- `TRUST_PROXY_HEADERS=true`
+- `ADMIN_USERNAME=Kavin M`
+- `ADMIN_PASSWORD_HASH=<scrypt hash generated via manage_admin.py>`
+- `JWT_SECRET=<random 48+ char secret>`
+- `RECOVERY_SECRET=<random 48+ char secret>`
+- `WEBHOOK_SYNC_SECRET=<random 36+ char secret>`
+- `ALERT_EMAIL=kavin236k@gmail.com`
+- `RESEND_API_KEY=<your Resend API key>` (or `SMTP_*`)
+- `ALLOWED_ORIGINS=https://kavin-engineering-portfolio.vercel.app`
+- `FRONTEND_ADMIN_URL=https://kavin-engineering-portfolio.vercel.app/#/admin`
 
 ---
 
-## 3. Running Automated Tests
+## 3. Local Verification
 
 ```powershell
+# Backend security tests
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
+
+# Frontend Vercel production build test
+cd ../frontend
+$env:VERCEL="1"; npm.cmd run build
 ```
