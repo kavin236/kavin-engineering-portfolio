@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: kavin-portfolio-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: portfolio-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_PATH
+        value: /data/portfolio.db
+      - key: UPLOADS_DIR
+        value: /data/uploads
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: ADMIN_USERNAME
+        value: Kavin M
+      - key: ALERT_EMAIL
+        value: kavin236k@gmail.com
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RECOVERY_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://kavin236.github.io
+      - key: FRONTEND_ADMIN_URL
+        value: https://kavin236.github.io/#/admin

@@ -1,0 +1,48 @@
+/* Shield-Inspired Precision Engineering Design Tokens */
+:root {
+  /* Deep Navy Canvas */
+  --bg-void: #040814;
+  --bg-navy: #071022;
+  --bg-navy-elevated: #0c1830;
+  --bg-panel: rgba(12, 23, 46, 0.76);
+  --bg-panel-hover: rgba(16, 30, 58, 0.88);
+  --bg-modal: #091327;
+
+  /* Metallic Silver & Crisp White */
+  --text-white: #f8fafc;
+  --text-silver: #cbd5e1;
+  --text-muted: #94a3b8;
+  --metallic-100: #f1f5f9;
+  --metallic-300: #cbd5e1;
+  --metallic-500: #64748b;
+
+  /* Shield Accents: Crimson Red & Subtle Electric Blue */
+  --shield-red: #c81d25;
+  --shield-red-bright: #dc2626;
+  --shield-red-soft: rgba(200, 29, 37, 0.14);
+  --shield-blue: #163a70;
+  --electric-blue: #38bdf8;
+  --electric-blue-soft: rgba(56, 189, 248, 0.12);
+
+  /* Borders & Surfaces */
+  --border-subtle: rgba(203, 213, 225, 0.12);
+  --border-strong: rgba(203, 213, 225, 0.26);
+  --border-electric: rgba(56, 189, 248, 0.35);
+  --border-red: rgba(200, 29, 37, 0.42);
+
+  /* Typography */
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Shadows & Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 18px 42px -18px rgba(2, 6, 20, 0.78);
+  --shadow-modal: 0 28px 70px -16px rgba(0, 0, 0, 0.88);
+
+  /* Spacing & Layout */
+  --container-max: 1180px;
+  --nav-height: 74px;
+}

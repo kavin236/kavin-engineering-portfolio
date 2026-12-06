@@ -1,0 +1,447 @@
+"""End-to-end automated verification of all 10 security & CMS test scenarios."""
+
+from __future__ import annotations
+
+import base64
+import io
+import secrets
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from app.database import get_db, init_db
+from app.main import create_app
+from app.security import hash_password
+
+
+@pytest.fixture()
+def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    test_password = f"EngPass_{secrets.token_urlsafe(12)}!"
+    pw_hash = hash_password(test_password)
+    db_file = tmp_path / "test_portfolio.db"
+    uploads = tmp_path / "uploads"
+
+    monkeypatch.setenv("ENVIRONMENT", "test")
+    monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.setenv("UPLOADS_DIR", str(uploads))
+    monkeypatch.setenv("ADMIN_USERNAME", "Kavin M")
+    monkeypatch.setenv("ADMIN_PASSWORD_HASH", pw_hash)
+    monkeypatch.setenv("JWT_SECRET", secrets.token_urlsafe(32))
+    monkeypatch.setenv("RECOVERY_SECRET", secrets.token_urlsafe(32))
+    monkeypatch.setenv("WEBHOOK_SYNC_SECRET", secrets.token_urlsafe(24))
+    monkeypatch.setenv("MIN_AUTH_RESPONSE_MS", "0")
+    monkeypatch.setenv("IP_RATE_LIMIT_MAX_REQUESTS", "50")
+    monkeypatch.setenv("ALERT_EMAIL", "kavin236k@gmail.com")
+    monkeypatch.setenv("RESEND_API_KEY", "")
+    monkeypatch.setenv("SMTP_HOST", "")
+
+    app = create_app()
+    init_db()
+    with TestClient(app) as client:
+        yield client, test_password, db_file
+
+
+def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
+    client, _, _ = isolated_env
+    res = client.get("/api/portfolio")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["profile"]["name"] == "Kavin M"
+    assert data["profile"]["institution"] == "KPR Institute of Engineering and Technology"
+    assert len(data["projects"]) == 6
+    assert len(data["certificates"]) == 7
+    assert len(data["skills"]) == 12
+    assert len(data["activities"]) == 10
+    assert data["profile"]["has_resume"] is False
+    assert client.get("/api/resume").status_code == 404
+
+
+def test_2_and_9_public_visitor_blocked_from_all_admin_apis(isolated_env):
+    client, _, _ = isolated_env
+    # Scenario 2 & 9: Every protected admin route denies unauthenticated public callers
+    assert client.put("/api/admin/about", json={"name": "Fake"}).status_code == 401
+    assert client.post("/api/admin/projects", json={"slug": "hack", "title": "Hack", "category": "Maker Space Lab", "summary": "Unauthorized", "working_principle": "Blocked"}).status_code == 401
+    assert client.put("/api/admin/projects/1", json={"slug": "staircase-lamp", "title": "Tampered", "category": "Maker Space Lab", "summary": "Tampered summary", "working_principle": "Tampered principle"}).status_code == 401
+    assert client.delete("/api/admin/projects/1").status_code == 401
+    assert client.post("/api/admin/certificates", json={"title": "Fake", "category": "Tech"}).status_code == 401
+    assert client.put("/api/admin/certificates/1", json={"title": "Fake", "category": "Tech"}).status_code == 401
+    assert client.delete("/api/admin/certificates/1").status_code == 401
+    assert client.post("/api/admin/skills", json={"name": "Fake", "category": "Electronics", "level": "Beginner"}).status_code == 401
+    assert client.put("/api/admin/skills/1", json={"name": "Fake", "category": "Electronics", "level": "Beginner"}).status_code == 401
+    assert client.delete("/api/admin/skills/1").status_code == 401
+    assert client.post("/api/admin/activities", json={"title": "Fake", "topic_type": "Maker Space", "summary": "Fake summary"}).status_code == 401
+    assert client.delete("/api/admin/activities/1").status_code == 401
+    assert client.post("/api/admin/achievements", json={"title": "Fake", "category": "Hackathon", "summary": "Fake summary"}).status_code == 401
+    assert client.delete("/api/admin/achievements/1").status_code == 401
+    assert client.post("/api/admin/upload-image", files={"file": ("a.png", b"\x89PNG\r\n\x1a\n", "image/png")}).status_code == 401
+    assert client.post("/api/admin/upload-certificate", files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")}).status_code == 401
+    assert client.post("/api/admin/resume", files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")}).status_code == 401
+    assert client.delete("/api/admin/resume").status_code == 401
+    assert client.post("/api/admin/change-password", json={"current_password": "a", "new_password": "b"*12}).status_code == 401
+    assert client.get("/api/admin/security-logs").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_3_4_10_admin_login_full_cms_crud_and_refresh_persistence(isolated_env):
+    client, test_password, _ = isolated_env
+
+    # Scenario 3: Correct password login
+    login_res = client.post(
+        "/api/auth/login",
+        json={"username": "Kavin M", "password": test_password},
+    )
+    assert login_res.status_code == 200
+    login_body = login_res.json()
+    assert login_body["authenticated"] is True
+    assert login_body["username"] == "Kavin M"
+    csrf = login_body["csrf_token"]
+    assert csrf
+
+    # Scenario 10: Simulate page refresh calling /api/auth/me with HttpOnly cookie
+    me_res = client.get("/api/auth/me")
+    assert me_res.status_code == 200
+    assert me_res.json()["authenticated"] is True
+
+    # CSRF must be enforced on state-changing admin routes
+    no_csrf = client.put(
+        "/api/admin/projects/1",
+        json={
+            "slug": "staircase-lamp",
+            "title": "Staircase Lamp Updated",
+            "category": "Maker Space Lab",
+            "summary": "Updated summary without csrf",
+            "working_principle": "Updated principle",
+        },
+    )
+    assert no_csrf.status_code == 403
+
+    # Scenario 4: Administrator edits About Me, Projects, Certificates, Skills, Activities, Achievements
+    headers = {"X-CSRF-Token": csrf}
+
+    # Edit About Me
+    about_res = client.put(
+        "/api/admin/about",
+        headers=headers,
+        json={
+            "name": "Kavin M",
+            "headline": "ECE Student | Hardware & Software Explorer",
+            "description": "Updated engineering mission.",
+            "institution": "KPR Institute of Engineering and Technology",
+            "degree": "B.E. Electronics and Communication Engineering (ECE)",
+            "academic_year": "First Year",
+            "about_intro": "Updated About Me paragraph via Admin Dashboard.",
+            "about_highlights": ["Maker Space Lab Builds", "Hackathon Prototypes"],
+            "github_url": "https://github.com/kavin236",
+            "linkedin_url": "https://www.linkedin.com/in/kavin-m-50b594438",
+            "public_email": "",
+            "contact_message": "Updated contact note.",
+        },
+    )
+    assert about_res.status_code == 200
+
+    # Edit Project
+    edit_res = client.put(
+        "/api/admin/projects/1",
+        headers=headers,
+        json={
+            "slug": "staircase-lamp",
+            "title": "Staircase Lamp (Verified Lab Build)",
+            "category": "Maker Space Lab",
+            "badge": "Hardware Build",
+            "summary": "Two-way SPDT switching lighting circuit updated via Admin Dashboard.",
+            "working_principle": "Two SPDT switches control a single lamp load via twin traveler lines.",
+            "applications": ["Stairwells", "Corridors"],
+            "technologies": ["SPDT Switches", "AC Circuit"],
+            "context_note": "Maker Space Lab",
+            "image_url": "/images/staircase-lamp.jpg",
+            "repo_url": "",
+            "demo_url": "",
+            "is_concept": False,
+            "display_order": 1,
+        },
+    )
+    assert edit_res.status_code == 200
+
+    # Add & Delete Project
+    new_proj = client.post(
+        "/api/admin/projects",
+        headers=headers,
+        json={
+            "slug": "temp-sensor-test",
+            "title": "Temp Sensor Test",
+            "category": "Maker Space Lab",
+            "summary": "Temporary test project.",
+            "working_principle": "Reads thermistor voltage divider.",
+        },
+    )
+    assert new_proj.status_code == 201
+    assert client.delete(f"/api/admin/projects/{new_proj.json()['id']}", headers=headers).status_code == 200
+
+    # Add & Edit Skill
+    new_skill = client.post(
+        "/api/admin/skills",
+        headers=headers,
+        json={"name": "Soldering", "category": "Electronics", "level": "Beginner", "notes": "Lab board assembly"},
+    )
+    assert new_skill.status_code == 201
+
+    # Add & Remove LinkedIn Activity
+    new_act = client.post(
+        "/api/admin/activities",
+        headers=headers,
+        json={"title": "Lab Reflection", "topic_type": "Maker Space", "summary": "Completed circuit check."},
+    )
+    assert new_act.status_code == 201
+    assert client.delete(f"/api/admin/activities/{new_act.json()['id']}", headers=headers).status_code == 200
+
+    # Add & Edit Achievement
+    new_ach = client.post(
+        "/api/admin/achievements",
+        headers=headers,
+        json={"title": "Lab Showcase", "category": "Expo", "summary": "Demonstrated lab circuit."},
+    )
+    assert new_ach.status_code == 201
+
+    # Confirm public view reflects saved changes
+    public_data = client.get("/api/portfolio").json()
+    assert public_data["profile"]["about_intro"] == "Updated About Me paragraph via Admin Dashboard."
+    assert public_data["projects"][0]["title"] == "Staircase Lamp (Verified Lab Build)"
+    assert any(s["name"] == "Soldering" for s in public_data["skills"])
+    assert any(a["title"] == "Lab Showcase" for a in public_data["achievements"])
+
+    # Logout revokes session & refresh remains unauthenticated (Scenario 10)
+    assert client.post("/api/auth/logout").status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_5_6_7_8_three_failed_attempts_lockout_and_security_email_alert(isolated_env):
+    client, test_password, _ = isolated_env
+
+    # Scenario 5: Incorrect password entered once
+    r1 = client.post("/api/auth/login", json={"username": "Kavin M", "password": "wrong-attempt-1"})
+    assert r1.status_code == 401
+    d1 = r1.json()["detail"]
+    assert d1["consecutive_failures"] == 1
+    assert d1["remaining_attempts"] == 2
+    assert d1["locked"] is False
+
+    # Scenario 6: Incorrect password entered twice (even from a brand new browser tab/client!)
+    fresh_tab_client = TestClient(client.app)
+    r2 = fresh_tab_client.post("/api/auth/login", json={"username": "Kavin M", "password": "wrong-attempt-2"})
+    assert r2.status_code == 401
+    d2 = r2.json()["detail"]
+    assert d2["consecutive_failures"] == 2
+    assert d2["remaining_attempts"] == 1
+    assert d2["locked"] is False
+
+    # Scenario 7: Third incorrect attempt triggers server-side temporary lockout
+    r3 = client.post("/api/auth/login", json={"username": "Kavin M", "password": "wrong-attempt-3"})
+    assert r3.status_code == 423
+    d3 = r3.json()["detail"]
+    assert d3["locked"] is True
+    assert d3["remaining_seconds"] > 0
+
+    # Refresh / new tab CANNOT bypass lockout and even correct password is blocked while locked
+    status_res = fresh_tab_client.get("/api/auth/status").json()
+    assert status_res["locked"] is True
+    assert status_res["remaining_seconds"] > 0
+
+    blocked_correct = fresh_tab_client.post(
+        "/api/auth/login", json={"username": "Kavin M", "password": test_password}
+    )
+    assert blocked_correct.status_code == 423
+
+    # Scenario 8: Verify security email notification was generated cleanly without leaked password
+    with get_db() as conn:
+        emails = conn.execute("SELECT * FROM security_email_outbox").fetchall()
+        assert len(emails) == 1
+        email = emails[0]
+        assert email["recipient"] == "kavin236k@gmail.com"
+        assert email["subject"] == "Security Alert – Portfolio Admin Login"
+        assert "Kavin M Engineering Portfolio" in email["body_text"]
+        assert "Three incorrect login attempts" in email["body_text"]
+        assert "Attempt Count: 3" in email["body_text"]
+        assert "wrong-attempt-" not in email["body_text"]
+
+    # Repeated attempt during active lockout must NOT spam duplicate emails
+    r4 = fresh_tab_client.post("/api/auth/login", json={"username": "Kavin M", "password": "wrong-attempt-4"})
+    assert r4.status_code == 423
+    with get_db() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM security_email_outbox").fetchone()[0] == 1
+
+
+def test_rate_limiting_honeypot_recovery_and_uploads(isolated_env, monkeypatch: pytest.MonkeyPatch):
+    client, test_password, _ = isolated_env
+
+    # Honeypot filled by automated bot must reject even with correct credentials
+    bot_res = client.post(
+        "/api/auth/login",
+        json={"username": "Kavin M", "password": test_password, "website": "https://spam.example"},
+    )
+    assert bot_res.status_code == 401
+
+    # Trigger lockout cleanly with 2 more wrong attempts
+    client.post("/api/auth/login", json={"username": "Kavin M", "password": "bad-2"})
+    client.post("/api/auth/login", json={"username": "Kavin M", "password": "bad-3"})
+    assert client.get("/api/auth/status").json()["locked"] is True
+
+    # Request recovery (never leaks token in HTTP response)
+    rec = client.post("/api/auth/recovery-request", json={"username": "Kavin M"})
+    assert rec.status_code == 200
+    assert "instructions" in rec.text.lower()
+
+    with get_db() as conn:
+        email_row = conn.execute(
+            "SELECT body_text FROM security_email_outbox ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        assert email_row is not None
+        lines = email_row["body_text"].splitlines()
+        token_idx = next(
+            idx + 1 for idx, line in enumerate(lines) if "One-Time Recovery Token" in line
+        )
+        raw_token = lines[token_idx].strip()
+
+    new_pw = f"Recovered_{secrets.token_urlsafe(12)}!"
+    confirm = client.post(
+        "/api/auth/recovery-confirm",
+        json={"token": raw_token, "new_password": new_pw},
+    )
+    assert confirm.status_code == 200
+    assert client.get("/api/auth/status").json()["locked"] is False
+
+    # Sign in with recovered password and test safe PDF resume + image upload
+    login_res = client.post("/api/auth/login", json={"username": "Kavin M", "password": new_pw})
+    assert login_res.status_code == 200
+    csrf = login_res.json()["csrf_token"]
+
+    bad_img = client.post(
+        "/api/admin/upload-image",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("evil.png", b"<svg onload=alert(1)>", "image/png")},
+    )
+    assert bad_img.status_code == 400
+
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    good_img = client.post(
+        "/api/admin/upload-image",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("cert.png", png_bytes, "image/png")},
+    )
+    assert good_img.status_code == 200
+    assert good_img.json()["image_url"].startswith("/uploads/images/")
+
+    # Certificate upload supports PNG & PDF and automatically converts to JPG
+    bad_cert = client.post(
+        "/api/admin/upload-certificate",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("evil.svg", b"<svg onload=alert(1)>", "image/svg+xml")},
+    )
+    assert bad_cert.status_code == 400
+
+    # Generate valid in-memory PNG and 1-page PDF certificates
+    png_buf = io.BytesIO()
+    Image.new("RGBA", (320, 200), (14, 38, 82, 255)).save(png_buf, format="PNG")
+    real_png = png_buf.getvalue()
+
+    pdf_buf = io.BytesIO()
+    Image.new("RGB", (320, 200), (245, 248, 252)).save(pdf_buf, format="PDF")
+    real_pdf = pdf_buf.getvalue()
+
+    cert_png = client.post(
+        "/api/admin/upload-certificate",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("matlab_onramp.png", real_png, "image/png")},
+    )
+    assert cert_png.status_code == 200
+    assert cert_png.json()["image_url"].endswith(".jpg")
+    assert cert_png.json()["file_type"] == "jpg"
+
+    cert_pdf = client.post(
+        "/api/admin/upload-certificate",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("matlab_onramp.pdf", real_pdf, "application/pdf")},
+    )
+    assert cert_pdf.status_code == 200
+    assert cert_pdf.json()["image_url"].endswith(".jpg")
+    assert cert_pdf.json()["file_type"] == "jpg"
+
+    cert_update = client.put(
+        "/api/admin/certificates/1",
+        headers={"X-CSRF-Token": csrf},
+        json={
+            "title": "MATLAB Onramp",
+            "issuer": "MathWorks",
+            "category": "Programming & Technology",
+            "issued_date": "Nov 2026",
+            "linkedin_post_url": "https://www.linkedin.com/in/kavin-m-50b594438",
+            "description": "Updated with JPG-converted certificate",
+            "image_url": cert_pdf.json()["image_url"],
+            "verified_note": "Verified JPG certificate uploaded",
+            "display_order": 1,
+        },
+    )
+    assert cert_update.status_code == 200
+    updated_cert = client.get("/api/portfolio").json()["certificates"][0]
+    assert updated_cert["image_url"] == cert_pdf.json()["image_url"]
+    assert updated_cert["issued_date"] == "Nov 2026"
+
+    # LinkedIn 1-click import converts attachment to JPG and adds to Journey timeline
+    sync_import = client.post(
+        "/api/admin/linkedin-import",
+        headers={"X-CSRF-Token": csrf},
+        data={
+            "item_type": "auto",
+            "title": "Cisco Cyber Threat Management",
+            "issuer": "Cisco Networking Academy",
+            "summary": "Completed certification module.",
+            "linkedin_post_url": "https://www.linkedin.com/in/kavin-m-50b594438",
+        },
+        files={"file": ("cisco.png", real_png, "image/png")},
+    )
+    assert sync_import.status_code == 200
+    assert sync_import.json()["category"] == "Cybersecurity & IoT"
+    assert sync_import.json()["image_url"].endswith(".jpg")
+
+    # Webhook enforces X-Webhook-Secret, blocks SSRF, and accepts authorized sync
+    import os
+    assert client.post("/api/webhooks/linkedin-sync", json={"title": "Unauth"}).status_code == 401
+    assert (
+        client.post(
+            "/api/webhooks/linkedin-sync",
+            headers={"X-Webhook-Secret": os.environ["WEBHOOK_SYNC_SECRET"]},
+            json={"title": "SSRF Test", "image_url": "https://127.0.0.1/secret.png"},
+        ).status_code
+        == 400
+    )
+    wh_ok = client.post(
+        "/api/webhooks/linkedin-sync",
+        headers={"X-Webhook-Secret": os.environ["WEBHOOK_SYNC_SECRET"]},
+        json={
+            "item_type": "participation",
+            "title": "National Embedded Hackathon",
+            "summary": "Participated with hardware concept.",
+            "image_base64": base64.b64encode(real_png).decode("ascii"),
+        },
+    )
+    assert wh_ok.status_code == 200
+    assert wh_ok.json()["category"] == "Hackathons & Competitions"
+    assert wh_ok.json()["image_url"].endswith(".jpg")
+
+    up_res = client.post(
+        "/api/admin/resume",
+        headers={"X-CSRF-Token": csrf},
+        files={"file": ("Kavin_Resume.pdf", real_pdf, "application/pdf")},
+    )
+    assert up_res.status_code == 200
+    assert client.get("/api/portfolio").json()["profile"]["has_resume"] is True
+    assert client.get("/api/resume").status_code == 200
+
+    # Verify strict server-side IP rate limiter (429 Too Many Requests)
+    monkeypatch.setenv("IP_RATE_LIMIT_MAX_REQUESTS", "1")
+    r_ok = client.post("/api/auth/login", json={"username": "Kavin M", "password": new_pw})
+    assert r_ok.status_code in (200, 429)
+    r_limited = client.post("/api/auth/login", json={"username": "Kavin M", "password": new_pw})
+    assert r_limited.status_code == 429
+    assert "Retry-After" in r_limited.headers

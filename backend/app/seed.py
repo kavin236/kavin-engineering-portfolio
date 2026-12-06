@@ -1,0 +1,597 @@
+"""Idempotent database seeding with authentic, non-fabricated portfolio content."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .config import get_settings
+from .database import get_db
+from .security import utc_now_iso
+
+DEFAULT_HIGHLIGHTS = [
+    "B.E. Electronics & Communication Engineering (First Year) at KPR Institute of Engineering and Technology",
+    "Hands-on foundation through Maker Space Lab electrical and electronic builds",
+    "Exploring C, C++, MATLAB, and modern web technologies (HTML, CSS, JavaScript)",
+    "Active participant in hackathons including Smart India Hackathon (SIH), Smart Move, and KIT International Hackathon 5.0",
+    "Continuous skill growth through verified technical and safety certifications",
+    "Focused on bridging practical hardware fundamentals with software-driven engineering solutions",
+]
+
+DEFAULT_PROJECTS = [
+    {
+        "slug": "staircase-lamp",
+        "title": "Staircase Lamp",
+        "category": "Maker Space Lab",
+        "badge": "Hardware Build",
+        "summary": "Two-way switching lighting circuit engineered in the Maker Space Lab to control a single lamp independently from two separate switch points.",
+        "working_principle": (
+            "Uses two Single-Pole Double-Throw (SPDT) two-way switches interconnected via two traveler wires. "
+            "The phase supply connects to the common (COM) terminal of Switch 1, while the lamp load connects to the "
+            "common terminal of Switch 2 and returns to neutral. Whenever both switches rest on matching traveler paths "
+            "(either both UP or both DOWN), the circuit closes and illuminates the lamp; toggling either switch breaks or "
+            "re-establishes continuity, enabling independent control from either end of a stairwell."
+        ),
+        "applications": [
+            "Multi-floor residential and institutional staircases",
+            "Long hallways and dual-entry corridors",
+            "Large rooms and workshops with two access doors",
+            "Energy-conscious manual lighting control without microcontroller overhead",
+        ],
+        "technologies": ["SPDT Two-Way Switches", "AC Lighting Circuit", "Continuity Testing", "Safe Wiring"],
+        "context_note": "Maker Space Lab – Practical Electrical Wiring & Switching Module",
+        "image_url": "/images/staircase-lamp.jpg",
+        "repo_url": "",
+        "demo_url": "",
+        "is_concept": 0,
+        "display_order": 1,
+    },
+    {
+        "slug": "ceiling-fan-demonstration-model",
+        "title": "Ceiling Fan Demonstration Model",
+        "category": "Maker Space Lab",
+        "badge": "Electromechanical Lab",
+        "summary": "Exposed electrical demonstration model illustrating single-phase AC induction motor construction, phase-splitting capacitor action, and rotor torque generation.",
+        "working_principle": (
+            "A single-phase AC supply cannot produce a rotating magnetic field on its own. This demonstration model uses "
+            "two stator windings—a main (running) winding and an auxiliary (starting) winding—positioned 90 degrees electrically apart. "
+            "A capacitor connected in series with the auxiliary winding introduces a phase shift between the currents in the two coils. "
+            "This phase displacement generates a rotating magnetic field in the stator air gap, inducing eddy currents in the squirrel-cage "
+            "rotor and producing continuous electromagnetic torque to drive the fan blades."
+        ),
+        "applications": [
+            "Domestic and commercial air circulation systems",
+            "Single-phase induction motor education and electrical lab training",
+            "Understanding capacitor-run motor efficiency and speed regulation",
+            "Fault diagnosis of open windings and degraded run capacitors",
+        ],
+        "technologies": ["Single-Phase Induction Motor", "Run Capacitor", "Stator & Rotor Assembly", "AC Terminals"],
+        "context_note": "Maker Space Lab – Electrical Machines & Domestic Appliances Study",
+        "image_url": "/images/ceiling-fan-model.jpg",
+        "repo_url": "",
+        "demo_url": "",
+        "is_concept": 0,
+        "display_order": 2,
+    },
+    {
+        "slug": "analog-oscilloscope",
+        "title": "Analog Oscilloscope",
+        "category": "Maker Space Lab",
+        "badge": "Test & Instrumentation",
+        "summary": "Hands-on study and circuit diagnostic practice using an analog cathode-ray oscilloscope (CRO) for real-time time-domain waveform visualization.",
+        "working_principle": (
+            "An analog oscilloscope plots instantaneous voltage (vertical Y-axis) against time (horizontal X-axis) using a focused "
+            "electron beam inside a Cathode-Ray Tube (CRT). The input signal passes through an attenuator and vertical amplifier to drive "
+            "the vertical deflection plates, while an internal sawtooth sweep generator drives the horizontal deflection plates at a calibrated "
+            "timebase. Trigger synchronization locks each sweep to a consistent voltage threshold and slope, stabilizing periodic signals on the calibrated graticule."
+        ),
+        "applications": [
+            "Measuring peak-to-peak voltage, RMS estimates, period, and frequency",
+            "Inspecting sine, square, and triangular waveforms from function generators",
+            "Checking power-supply DC ripple, switching noise, and signal distortion",
+            "Comparing phase relationships across dual-channel RC and amplifier circuits",
+        ],
+        "technologies": ["CRO Instrumentation", "Timebase & Triggering", "1x/10x Probes", "Waveform Measurement"],
+        "context_note": "Maker Space Lab – Electronic Test & Measurement Fundamentals",
+        "image_url": "/images/analog-oscilloscope.jpg",
+        "repo_url": "",
+        "demo_url": "",
+        "is_concept": 0,
+        "display_order": 3,
+    },
+    {
+        "slug": "cropguard-ai",
+        "title": "CropGuard AI",
+        "category": "Hackathon Projects",
+        "badge": "Hackathon Concept",
+        "summary": "Smart agriculture and crop disease monitoring concept designed to assist farmers with early leaf health assessment and timely agricultural guidance.",
+        "working_principle": (
+            "Proposed workflow combining field-level image capture of plant leaves with AI-assisted visual pattern screening "
+            "to flag potential crop stress or disease indicators early. The concept pairs accessible mobile/web advisory interfaces "
+            "with contextual recommendations on preventive crop care, supporting decision-making for smallholder agriculture without "
+            "claiming field-deployed clinical accuracy."
+        ),
+        "applications": [
+            "Conceptual framework for early visual crop health screening",
+            "AI-assisted agricultural advisory and farmer awareness workflows",
+            "Connecting environmental observations with structured agronomic guidance",
+        ],
+        "technologies": ["AI Agriculture Concept", "Image Screening Workflow", "Smart Farming", "UI Prototyping"],
+        "context_note": "Developed as a concept for Smart Move Hackathon",
+        "image_url": "/images/cropguard-ai.jpg",
+        "repo_url": "",
+        "demo_url": "",
+        "is_concept": 1,
+        "display_order": 4,
+    },
+    {
+        "slug": "forestguard-ai",
+        "title": "ForestGuard AI",
+        "category": "Hackathon Projects",
+        "badge": "KIT Hackathon 5.0",
+        "summary": "AI-powered forest monitoring, wildfire early-warning, resilient communication, and biodiversity intelligence concept built for environmental protection.",
+        "working_principle": (
+            "Architectural concept integrating multi-zone environmental telemetry (temperature spikes, smoke/gas signatures, humidity shifts) "
+            "with intelligent risk classification to support early wildfire detection. Includes a resilient communication concept designed "
+            "for remote forest corridors where cellular connectivity is sparse, alongside biodiversity monitoring dashboards to help forest "
+            "teams track ecological anomalies and coordinate rapid response."
+        ),
+        "applications": [
+            "Early wildfire risk detection and perimeter alerting concepts",
+            "Continuous forest microclimate and environmental monitoring",
+            "Biodiversity awareness and habitat protection intelligence",
+            "Resilient telemetry routing across low-connectivity forest terrain",
+        ],
+        "technologies": ["Environmental Telemetry", "Wildfire Early Warning", "Resilient Comms", "HTML/Web Prototype"],
+        "context_note": "KIT International Hackathon 5.0 – Concept & Web Prototype",
+        "image_url": "/images/forestguard-ai.jpg",
+        "repo_url": "https://github.com/kavin236/FOREST-GUARD-AI",
+        "demo_url": "",
+        "is_concept": 1,
+        "display_order": 5,
+    },
+    {
+        "slug": "smart-tv-seminar",
+        "title": "Smart TV Seminar",
+        "category": "Academic Work",
+        "badge": "Academic Technical Seminar",
+        "summary": "Academic technical seminar examining modern Smart TV system architecture, embedded hardware, network connectivity, operating systems, and consumer applications.",
+        "working_principle": (
+            "Presents the end-to-end engineering stack of modern Smart TVs rather than a built product: an embedded System-on-Chip (SoC) "
+            "combining multi-core ARM CPUs, GPUs, and hardware video decoders (H.264/HEVC/AV1), interfaced with DRAM/eMMC memory, RF/tuner "
+            "demodulators, Timing Controller (T-CON) display drivers for LCD/OLED panels, and audio DSP pipelines. Examines OS abstraction layers "
+            "(Google TV / Android TV, webOS, Tizen) and wireless/wired protocols (Wi-Fi, Ethernet, Bluetooth, HDMI-CEC, eARC) powering streaming and casting."
+        ),
+        "applications": [
+            "Understanding embedded multimedia SoC and display interface architecture",
+            "Comparing Smart TV operating systems and application sandboxing models",
+            "Analyzing OTT media delivery, adaptive bitrate streaming, and wireless casting",
+            "Integrating Smart TVs within home IoT and voice-assisted ecosystems",
+        ],
+        "technologies": ["Embedded SoC Architecture", "T-CON & Display Panels", "Wi-Fi / HDMI-CEC / eARC", "Smart TV OS Stack"],
+        "context_note": "Academic Seminar Presentation (ECE First Year) – Technology Study",
+        "image_url": "/images/smart-tv-seminar.jpg",
+        "repo_url": "",
+        "demo_url": "",
+        "is_concept": 1,
+        "display_order": 6,
+    },
+]
+
+DEFAULT_CERTIFICATES = [
+    {
+        "title": "MATLAB Onramp",
+        "issuer": "MathWorks",
+        "category": "Programming & Technology",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Foundational self-paced training covering MATLAB syntax, array operations, plotting, scripts, and engineering computation workflows.",
+        "image_url": "",
+        "verified_note": "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 1,
+    },
+    {
+        "title": "Hands-Only CPR",
+        "issuer": "Verified Safety & First-Aid Training",
+        "category": "Workshops & Other Achievements",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Practical emergency response awareness and hands-only cardiopulmonary resuscitation technique training.",
+        "image_url": "",
+        "verified_note": "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 2,
+    },
+    {
+        "title": "Cisco Introduction to Cybersecurity",
+        "issuer": "Cisco Networking Academy",
+        "category": "Cybersecurity & IoT",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Introductory cybersecurity fundamentals exploring threat landscapes, network defense principles, data protection, and online safety practices.",
+        "image_url": "",
+        "verified_note": "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 3,
+    },
+    {
+        "title": "Cisco Introduction to IoT and Digital Transformation",
+        "issuer": "Cisco Networking Academy",
+        "category": "Cybersecurity & IoT",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Foundational overview of Internet of Things (IoT) architecture, connected sensors, data flow, automation, and digital transformation.",
+        "image_url": "",
+        "verified_note": "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 4,
+    },
+    {
+        "title": "Smart India Hackathon (SIH) Participation",
+        "issuer": "Smart India Hackathon (SIH)",
+        "category": "Hackathons & Competitions",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Participated in the Smart India Hackathon initiative, collaborating on structured problem decomposition and engineering ideation.",
+        "image_url": "",
+        "verified_note": "Original participation certificate pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 5,
+    },
+    {
+        "title": "KIT International Hackathon 5.0 – Round 1 Participation",
+        "issuer": "KIT International Hackathon 5.0",
+        "category": "Hackathons & Competitions",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Participated in Round 1 of KIT International Hackathon 5.0, contributing to the ForestGuard AI environmental monitoring concept.",
+        "image_url": "",
+        "verified_note": "Original participation certificate pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 6,
+    },
+    {
+        "title": "Waste to Health Project Expo Certificate",
+        "issuer": "Waste to Health Project Expo",
+        "category": "Workshops & Other Achievements",
+        "issued_date": "",
+        "linkedin_post_url": "",
+        "description": "Presented practical sustainability and engineering ideas at the Waste to Health Project Expo.",
+        "image_url": "",
+        "verified_note": "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+        "display_order": 7,
+    },
+]
+
+DEFAULT_SKILLS = [
+    # Electronics
+    {"name": "Basic Electronics", "category": "Electronics", "level": "Foundational", "notes": "Voltage, current, Ohm's law, series/parallel circuits", "display_order": 1},
+    {"name": "Circuit Fundamentals", "category": "Electronics", "level": "Foundational", "notes": "Breadboarding, AC/DC circuit behavior, switching topology", "display_order": 2},
+    {"name": "Electronic Components", "category": "Electronics", "level": "Beginner", "notes": "Resistors, capacitors, diodes, switches, basic LEDs & sensors", "display_order": 3},
+    {"name": "Oscilloscope Fundamentals", "category": "Electronics", "level": "Beginner", "notes": "Analog CRO setup, timebase, triggering, waveform reading", "display_order": 4},
+    # Programming & Technology
+    {"name": "C Programming", "category": "Programming & Technology", "level": "Beginner", "notes": "Core syntax, control flow, functions, arrays & problem solving", "display_order": 5},
+    {"name": "C++", "category": "Programming & Technology", "level": "Learning", "notes": "Currently learning object-oriented programming concepts", "display_order": 6},
+    {"name": "HTML, CSS & JavaScript", "category": "Programming & Technology", "level": "Learning", "notes": "Currently learning responsive web layouts and interactive UI", "display_order": 7},
+    {"name": "MATLAB", "category": "Programming & Technology", "level": "Beginner", "notes": "Completed MATLAB Onramp; matrix operations & engineering plots", "display_order": 8},
+    # Professional Skills
+    {"name": "Problem Solving", "category": "Professional Skills", "level": "Developing", "notes": "Analytical breakdown during lab builds and hackathons", "display_order": 9},
+    {"name": "Team Collaboration", "category": "Professional Skills", "level": "Developing", "notes": "Working in student engineering and hackathon teams", "display_order": 10},
+    {"name": "Technical Presentation", "category": "Professional Skills", "level": "Developing", "notes": "Academic seminars and project expo demonstrations", "display_order": 11},
+    {"name": "Continuous Learning", "category": "Professional Skills", "level": "Core Habit", "notes": "Self-paced certifications in IoT, Cybersecurity & MATLAB", "display_order": 12},
+]
+
+DEFAULT_ACTIVITIES = [
+    {
+        "title": "Staircase Lamp – Maker Space Lab Build",
+        "topic_type": "Maker Space",
+        "summary": "Documented the hands-on two-way SPDT switching circuit build and continuity verification from the Maker Space Lab.",
+        "linkedin_post_url": "",
+        "date_label": "Maker Space Lab",
+        "display_order": 1,
+    },
+    {
+        "title": "Ceiling Fan Demonstration Model",
+        "topic_type": "Maker Space",
+        "summary": "Shared learnings on single-phase induction motor stator windings, capacitor phase-splitting, and rotor motion.",
+        "linkedin_post_url": "",
+        "date_label": "Maker Space Lab",
+        "display_order": 2,
+    },
+    {
+        "title": "Analog Oscilloscope Practice",
+        "topic_type": "Maker Space",
+        "summary": "Explored time-domain waveform inspection, probe calibration, and signal amplitude/frequency readings on a CRO.",
+        "linkedin_post_url": "",
+        "date_label": "Instrumentation Lab",
+        "display_order": 3,
+    },
+    {
+        "title": "MATLAB Certification (MATLAB Onramp)",
+        "topic_type": "Certification",
+        "summary": "Completed foundational MATLAB training for matrix computation, engineering scripts, and data visualization.",
+        "linkedin_post_url": "",
+        "date_label": "Online Certification",
+        "display_order": 4,
+    },
+    {
+        "title": "Cisco Cybersecurity Certification",
+        "topic_type": "Certification",
+        "summary": "Completed Cisco Networking Academy's Introduction to Cybersecurity covering digital defense basics and security awareness.",
+        "linkedin_post_url": "",
+        "date_label": "Cisco NetAcad",
+        "display_order": 5,
+    },
+    {
+        "title": "Cisco IoT Certification",
+        "topic_type": "Certification",
+        "summary": "Completed Cisco's Introduction to IoT and Digital Transformation exploring connected systems and sensor networks.",
+        "linkedin_post_url": "",
+        "date_label": "Cisco NetAcad",
+        "display_order": 6,
+    },
+    {
+        "title": "Hands-Only CPR Certification",
+        "topic_type": "Certification",
+        "summary": "Completed essential hands-only CPR life-saving awareness and emergency response training.",
+        "linkedin_post_url": "",
+        "date_label": "Safety Training",
+        "display_order": 7,
+    },
+    {
+        "title": "Smart India Hackathon (SIH) Participation",
+        "topic_type": "Hackathon",
+        "summary": "Collaborated with peers to analyze real-world engineering problem statements and pitch practical concepts.",
+        "linkedin_post_url": "",
+        "date_label": "Hackathon",
+        "display_order": 8,
+    },
+    {
+        "title": "KIT International Hackathon 5.0 Participation",
+        "topic_type": "Hackathon",
+        "summary": "Participated in Round 1 of KIT International Hackathon 5.0 presenting the ForestGuard AI concept.",
+        "linkedin_post_url": "",
+        "date_label": "Hackathon",
+        "display_order": 9,
+    },
+    {
+        "title": "Waste to Health Project Expo",
+        "topic_type": "Project Expo",
+        "summary": "Participated in the Waste to Health Project Expo, sharing engineering perspectives on sustainable health solutions.",
+        "linkedin_post_url": "",
+        "date_label": "Project Expo",
+        "display_order": 10,
+    },
+]
+
+DEFAULT_ACHIEVEMENTS = [
+    {
+        "title": "Smart India Hackathon (SIH) Participant",
+        "category": "Hackathon",
+        "summary": "Engaged in national-level hackathon problem formulation and collaborative solution design.",
+        "context": "Smart India Hackathon",
+        "display_order": 1,
+    },
+    {
+        "title": "KIT International Hackathon 5.0 – Round 1 Participant",
+        "category": "Hackathon",
+        "summary": "Presented the ForestGuard AI wildfire warning and environmental monitoring concept in Round 1.",
+        "context": "KIT International Hackathon 5.0",
+        "display_order": 2,
+    },
+    {
+        "title": "Smart Move Hackathon Concept Contributor",
+        "category": "Hackathon",
+        "summary": "Formulated the CropGuard AI smart agriculture and crop disease monitoring concept.",
+        "context": "Smart Move Hackathon",
+        "display_order": 3,
+    },
+    {
+        "title": "Waste to Health Project Expo Participant",
+        "category": "Project Expo",
+        "summary": "Showcased sustainability-focused engineering ideas during the institutional project exhibition.",
+        "context": "Waste to Health Project Expo",
+        "display_order": 4,
+    },
+]
+
+
+def seed_initial_data() -> None:
+    """Populate initial portfolio content and security state if tables are empty."""
+    settings = get_settings()
+    now = utc_now_iso()
+
+    with get_db() as conn:
+        # Ensure security state row exists
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO login_security_state
+                (id, consecutive_failures, locked_until, alert_sent_for_lock)
+            VALUES (1, 0, NULL, 0)
+            """
+        )
+
+        # Sync initial admin username and env password hash if DB credential not overridden
+        cred = conn.execute("SELECT id, password_hash FROM admin_credentials WHERE id = 1").fetchone()
+        if not cred:
+            conn.execute(
+                """
+                INSERT INTO admin_credentials (id, username, password_hash, updated_at)
+                VALUES (1, ?, ?, ?)
+                """,
+                (settings.admin_username, settings.admin_password_hash, now),
+            )
+        elif not cred["password_hash"] and settings.admin_password_hash:
+            conn.execute(
+                """
+                UPDATE admin_credentials
+                SET username = ?, password_hash = ?, updated_at = ?
+                WHERE id = 1
+                """,
+                (settings.admin_username, settings.admin_password_hash, now),
+            )
+
+        # Profile
+        if not conn.execute("SELECT 1 FROM portfolio_profile WHERE id = 1").fetchone():
+            conn.execute(
+                """
+                INSERT INTO portfolio_profile (
+                    id, name, headline, description, institution, degree, academic_year,
+                    about_intro, about_highlights, github_url, linkedin_url,
+                    public_email, contact_message, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    1,
+                    "Kavin M",
+                    "Electronics & Communication Engineering Student | Aspiring Engineer | Technology Enthusiast",
+                    "Exploring engineering, developing practical solutions and transforming ideas into meaningful technology.",
+                    "KPR Institute of Engineering and Technology",
+                    "B.E. Electronics and Communication Engineering (ECE)",
+                    "First Year",
+                    (
+                        "I am a first-year Electronics and Communication Engineering (ECE) student at KPR Institute of "
+                        "Engineering and Technology with a strong curiosity for how hardware systems and intelligent software "
+                        "work together. Starting from hands-on foundational builds in the Maker Space Lab—such as two-way "
+                        "lighting circuits, induction fan demonstration models, and analog oscilloscope diagnostics—I am steadily "
+                        "building practical engineering intuition alongside C, C++, MATLAB, and modern web technologies. "
+                        "Beyond coursework, I actively challenge myself through hackathons, technical seminars, project expos, "
+                        "and self-paced certifications in cybersecurity and IoT."
+                    ),
+                    json.dumps(DEFAULT_HIGHLIGHTS),
+                    "https://github.com/kavin236",
+                    "https://www.linkedin.com/in/kavin-m-50b594438",
+                    "kavin236k@gmail.com",
+                    "Always open to connecting with fellow engineering students, mentors, and technology builders around electronics, embedded systems, and emerging software projects.",
+                    now,
+                ),
+            )
+        else:
+            conn.execute(
+                "UPDATE portfolio_profile SET public_email = 'kavin236k@gmail.com' WHERE id = 1 AND public_email = ''"
+            )
+
+        # Projects
+        if conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == 0:
+            for item in DEFAULT_PROJECTS:
+                conn.execute(
+                    """
+                    INSERT INTO projects (
+                        slug, title, category, badge, summary, working_principle,
+                        applications, technologies, context_note, image_url,
+                        repo_url, demo_url, is_concept, display_order, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        item["slug"],
+                        item["title"],
+                        item["category"],
+                        item["badge"],
+                        item["summary"],
+                        item["working_principle"],
+                        json.dumps(item["applications"]),
+                        json.dumps(item["technologies"]),
+                        item["context_note"],
+                        item["image_url"],
+                        item["repo_url"],
+                        item["demo_url"],
+                        item["is_concept"],
+                        item["display_order"],
+                        now,
+                    ),
+                )
+
+        # Certificates
+        if conn.execute("SELECT COUNT(*) FROM certificates").fetchone()[0] == 0:
+            for cert in DEFAULT_CERTIFICATES:
+                conn.execute(
+                    """
+                    INSERT INTO certificates (
+                        title, issuer, category, issued_date, linkedin_post_url,
+                        description, image_url, verified_note, display_order, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        cert["title"],
+                        cert["issuer"],
+                        cert["category"],
+                        cert["issued_date"],
+                        cert["linkedin_post_url"],
+                        cert["description"],
+                        cert["image_url"],
+                        cert["verified_note"],
+                        cert["display_order"],
+                        now,
+                    ),
+                )
+        else:
+            # Align initial default certificate categories to the 5 Master Project categories
+            category_map = {
+                "MATLAB Onramp": "Programming & Technology",
+                "Cisco Introduction to Cybersecurity": "Cybersecurity & IoT",
+                "Cisco Introduction to IoT and Digital Transformation": "Cybersecurity & IoT",
+                "Smart India Hackathon (SIH) Participation": "Hackathons & Competitions",
+                "KIT International Hackathon 5.0 – Round 1 Participation": "Hackathons & Competitions",
+                "Hands-Only CPR": "Workshops & Other Achievements",
+                "Waste to Health Project Expo Certificate": "Workshops & Other Achievements",
+            }
+            for title, new_cat in category_map.items():
+                conn.execute(
+                    """
+                    UPDATE certificates
+                    SET category = ?
+                    WHERE title = ? AND category IN ('Technical Certifications', 'Hackathons & Expos', 'Safety & Training')
+                    """,
+                    (new_cat, title),
+                )
+
+        # Skills
+        if conn.execute("SELECT COUNT(*) FROM skills").fetchone()[0] == 0:
+            for skill in DEFAULT_SKILLS:
+                conn.execute(
+                    """
+                    INSERT INTO skills (name, category, level, notes, display_order)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        skill["name"],
+                        skill["category"],
+                        skill["level"],
+                        skill["notes"],
+                        skill["display_order"],
+                    ),
+                )
+
+        # Activities
+        if conn.execute("SELECT COUNT(*) FROM activities").fetchone()[0] == 0:
+            for act in DEFAULT_ACTIVITIES:
+                conn.execute(
+                    """
+                    INSERT INTO activities (title, topic_type, summary, linkedin_post_url, date_label, display_order)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        act["title"],
+                        act["topic_type"],
+                        act["summary"],
+                        act["linkedin_post_url"],
+                        act["date_label"],
+                        act["display_order"],
+                    ),
+                )
+
+        # Achievements
+        if conn.execute("SELECT COUNT(*) FROM achievements").fetchone()[0] == 0:
+            for ach in DEFAULT_ACHIEVEMENTS:
+                conn.execute(
+                    """
+                    INSERT INTO achievements (title, category, summary, context, display_order)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (
+                        ach["title"],
+                        ach["category"],
+                        ach["summary"],
+                        ach["context"],
+                        ach["display_order"],
+                    ),
+                )
+
+    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+    Path(settings.uploads_dir / "images").mkdir(parents=True, exist_ok=True)
+    Path(settings.uploads_dir / "resume").mkdir(parents=True, exist_ok=True)
