@@ -209,8 +209,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Foundational self-paced training covering MATLAB syntax, array operations, plotting, scripts, and engineering computation workflows.",
-      image_url: "",
-      verified_note: "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/matlab-onramp.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 2,
@@ -221,8 +221,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Practical emergency response awareness and hands-only cardiopulmonary resuscitation technique training.",
-      image_url: "",
-      verified_note: "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/hands-only-cpr.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 3,
@@ -233,8 +233,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Introductory cybersecurity fundamentals exploring threat landscapes, network defense principles, data protection, and online safety practices.",
-      image_url: "",
-      verified_note: "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/cisco-cybersecurity.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 4,
@@ -245,8 +245,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Foundational overview of Internet of Things (IoT) architecture, connected sensors, data flow, automation, and digital transformation.",
-      image_url: "",
-      verified_note: "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/cisco-iot.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 5,
@@ -257,8 +257,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Participated in the Smart India Hackathon initiative, collaborating on structured problem decomposition and engineering ideation.",
-      image_url: "",
-      verified_note: "Original participation certificate pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/sih-participation.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 6,
@@ -269,8 +269,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Participated in Round 1 of KIT International Hackathon 5.0, contributing to the ForestGuard AI environmental monitoring concept.",
-      image_url: "",
-      verified_note: "Original participation certificate pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/kit-hackathon-round1.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
     {
       id: 7,
@@ -281,8 +281,8 @@ export const FALLBACK_PORTFOLIO = {
       linkedin_post_url: "",
       description:
         "Presented practical sustainability and engineering ideas at the Waste to Health Project Expo.",
-      image_url: "",
-      verified_note: "Original certificate file pending upload (LinkedIn profile requires sign-in).",
+      image_url: "/certificates/waste-to-health-expo.jpg",
+      verified_note: "Verified certificate uploaded in JPG format.",
     },
   ],
   skills: [

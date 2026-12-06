@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch, setCsrfToken } from "./api/client";
+import { apiFetch, hasRemoteBackend, setCsrfToken } from "./api/client";
 import { FALLBACK_PORTFOLIO } from "./data/fallbackPortfolio";
 import { AboutSection } from "./components/AboutSection";
 import { AdminDashboard } from "./components/AdminDashboard";
@@ -30,6 +30,7 @@ export default function App() {
   const [checkingSession, setCheckingSession] = useState(() => resolveRouteFromLocation() === "admin");
 
   const loadPortfolio = useCallback(async () => {
+    if (!hasRemoteBackend) return;
     try {
       const data = await apiFetch("/api/portfolio");
       setPortfolio(data);
@@ -39,6 +40,11 @@ export default function App() {
   }, []);
 
   const verifyAdminSession = useCallback(async () => {
+    if (!hasRemoteBackend) {
+      setAdminUser(null);
+      setCheckingSession(false);
+      return;
+    }
     setCheckingSession(true);
     try {
       const me = await apiFetch("/api/auth/me");
@@ -58,7 +64,7 @@ export default function App() {
   useEffect(() => {
     loadPortfolio();
     const hasCsrfHint = document.cookie.includes("portfolio_csrf_token=");
-    if (resolveRouteFromLocation() === "admin" || hasCsrfHint) {
+    if (hasRemoteBackend && (resolveRouteFromLocation() === "admin" || hasCsrfHint)) {
       verifyAdminSession();
     } else {
       setCheckingSession(false);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, KeyRound, Lock, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
-import { apiFetch, setCsrfToken } from "../api/client";
+import { apiFetch, hasRemoteBackend, setCsrfToken } from "../api/client";
 import { ShieldEmblem } from "./ShieldEmblem";
 
 function formatCountdown(seconds) {
@@ -26,6 +26,10 @@ export function AdminLogin({ onAuthenticated, onBackHome }) {
   const [newPassword, setNewPassword] = useState("");
 
   const loadLockStatus = async () => {
+    if (!hasRemoteBackend) {
+      setBackendOffline(true);
+      return;
+    }
     try {
       const data = await apiFetch("/api/auth/status");
       setBackendOffline(false);
@@ -147,8 +151,16 @@ export function AdminLogin({ onAuthenticated, onBackHome }) {
 
           {backendOffline && (
             <div className="alert-banner alert-banner--warn">
-              <strong>Backend API Unreachable:</strong> Start the FastAPI security server (or set{" "}
-              <code>VITE_API_BASE_URL</code>) to authenticate and manage content. Public viewing remains unaffected.
+              {!hasRemoteBackend ? (
+                <>
+                  <strong>Cloud Backend Not Linked Yet:</strong> Public viewing works independently on GitHub Pages. To enable Admin login and live cloud editing, deploy the cloud backend and set GitHub repository variable{" "}
+                  <code>VITE_API_BASE_URL</code>.
+                </>
+              ) : (
+                <>
+                  <strong>Backend API Unreachable:</strong> The configured cloud backend could not be reached right now. Public viewing remains unaffected.
+                </>
+              )}
             </div>
           )}
 

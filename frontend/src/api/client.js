@@ -5,6 +5,8 @@
 
 const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
 
+export const hasRemoteBackend = Boolean(RAW_BASE) || import.meta.env.DEV;
+
 export function getApiUrl(path) {
   if (!path.startsWith("/")) {
     return `${RAW_BASE}/${path}`;
@@ -20,7 +22,7 @@ export function resolveMediaUrl(url) {
   if (url.startsWith("/uploads/")) {
     return getApiUrl(url);
   }
-  if (url.startsWith("/images/")) {
+  if (url.startsWith("/images/") || url.startsWith("/certificates/")) {
     return `.${url}`;
   }
   return url;
