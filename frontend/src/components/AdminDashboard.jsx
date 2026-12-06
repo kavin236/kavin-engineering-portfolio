@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  Camera,
   FileText,
   KeyRound,
   Linkedin,
@@ -36,6 +37,7 @@ export function AdminDashboard({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const certTitleInputRef = useRef(null);
 
   // About Form State
   const [aboutForm, setAboutForm] = useState(() => ({
@@ -183,13 +185,14 @@ export function AdminDashboard({
     }, "Image uploaded securely.");
   };
 
-  const uploadCertificateFile = async (e) => {
+  const uploadCertificateFile = async (e, targetCert = null) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     const formData = new FormData();
     formData.append("file", file);
 
+    const activeTarget = targetCert || certForm;
     setBusy(true);
     setError("");
     setNotice("");
@@ -199,27 +202,30 @@ export function AdminDashboard({
         body: formData,
       });
       const nextUrl = res.image_url;
-      setCertForm((prev) => ({ ...prev, image_url: nextUrl }));
 
-      if (certForm.id && certForm.title.trim()) {
-        await apiFetch(`/api/admin/certificates/${certForm.id}`, {
+      if (!targetCert || targetCert.id === certForm.id) {
+        setCertForm((prev) => ({ ...prev, image_url: nextUrl }));
+      }
+
+      if (activeTarget.id && activeTarget.title.trim()) {
+        await apiFetch(`/api/admin/certificates/${activeTarget.id}`, {
           method: "PUT",
           body: JSON.stringify({
-            title: certForm.title,
-            issuer: certForm.issuer,
-            category: certForm.category,
-            issued_date: certForm.issued_date || "",
-            linkedin_post_url: certForm.linkedin_post_url || "",
-            description: certForm.description,
+            title: activeTarget.title,
+            issuer: activeTarget.issuer || "",
+            category: activeTarget.category || "Programming & Technology",
+            issued_date: activeTarget.issued_date || "",
+            linkedin_post_url: activeTarget.linkedin_post_url || "",
+            description: activeTarget.description || "",
             image_url: nextUrl,
-            verified_note: certForm.verified_note,
-            display_order: Number(certForm.display_order) || 0,
+            verified_note: activeTarget.verified_note || "",
+            display_order: Number(activeTarget.display_order) || 0,
           }),
         });
         await onRefreshPortfolio();
-        flash("Certificate uploaded and saved to your live portfolio.");
+        flash(`Photo uploaded & converted to JPG for "${activeTarget.title}".`);
       } else {
-        flash("Certificate file uploaded. Fill in the title/details and click Add Certificate.");
+        flash("Certificate photo uploaded & converted to JPG. Fill in details and click + Add Certificate.");
       }
     } catch (err) {
       if (err.status === 401) {
@@ -674,13 +680,21 @@ export function AdminDashboard({
         {activeTab === "certificates" && (
           <div className="admin-grid-2" style={{ alignItems: "start" }}>
             <div className="glass-card" style={{ padding: "1.5rem" }}>
-              <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: "1.2rem" }}>
-                {certForm.id ? "Edit Certificate" : "Add Certificate"}
+              <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: "1.2rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                {certForm.id ? <Save size={18} color="#38bdf8" /> : <Plus size={18} color="#38bdf8" />}
+                {certForm.id ? `Edit Certificate: ${certForm.title}` : "Add New Certificate"}
               </h2>
               <form onSubmit={saveCertificate}>
                 <div className="form-field">
                   <label className="form-label">Certificate Title</label>
-                  <input className="form-input" value={certForm.title} onChange={(e) => setCertForm({ ...certForm, title: e.target.value })} required />
+                  <input
+                    ref={certTitleInputRef}
+                    className="form-input"
+                    value={certForm.title}
+                    onChange={(e) => setCertForm({ ...certForm, title: e.target.value })}
+                    placeholder="e.g. Embedded Systems Workshop"
+                    required
+                  />
                 </div>
                 <div className="form-field">
                   <label className="form-label">Issuing Organization</label>
@@ -722,19 +736,31 @@ export function AdminDashboard({
                   <input className="form-input" value={certForm.verified_note} onChange={(e) => setCertForm({ ...certForm, verified_note: e.target.value })} placeholder="Verified credential / participation note" />
                 </div>
                 <div className="form-field">
-                  <label className="form-label">Certificate Upload (Auto-Converted to JPG for View Certificate)</label>
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <input className="form-input" value={certForm.image_url} onChange={(e) => setCertForm({ ...certForm, image_url: e.target.value })} placeholder="Upload certificate image or PDF" />
-                    <label className="btn btn-outline-blue btn-sm" style={{ cursor: "pointer", whiteSpace: "nowrap" }}>
-                      <Upload size={14} /> {busy ? "Uploading..." : "Upload"}
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,application/pdf,.pdf"
-                        style={{ display: "none" }}
-                        onChange={uploadCertificateFile}
-                      />
-                    </label>
-                  </div>
+                  <label className="form-label">Certificate Photo (Auto-Converted to JPG for View Certificate)</label>
+                  <label className="plus-upload-tile" aria-label="Upload certificate photo">
+                    <span className="plus-upload-tile__icon">
+                      <Plus size={22} />
+                    </span>
+                    <span style={{ fontWeight: 600, fontSize: "0.9rem", color: "var(--text-white)" }}>
+                      {busy ? "Uploading & Converting to JPG..." : "+ Upload Certificate Photo"}
+                    </span>
+                    <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                      Supports JPG, PNG, WEBP, GIF, BMP, or PDF (saved as .jpg)
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf"
+                      style={{ display: "none" }}
+                      onChange={(e) => uploadCertificateFile(e)}
+                    />
+                  </label>
+                  <input
+                    className="form-input"
+                    style={{ marginTop: "0.55rem" }}
+                    value={certForm.image_url}
+                    onChange={(e) => setCertForm({ ...certForm, image_url: e.target.value })}
+                    placeholder="Uploaded .jpg path appears here automatically"
+                  />
                   {certForm.image_url && (
                     certForm.image_url.toLowerCase().endsWith(".pdf") ? (
                       <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.6rem" }}>
@@ -747,7 +773,7 @@ export function AdminDashboard({
                         </a>
                       </div>
                     ) : (
-                      <img src={resolveMediaUrl(certForm.image_url)} alt="Preview" style={{ marginTop: "0.5rem", maxHeight: 120, borderRadius: 8 }} />
+                      <img src={resolveMediaUrl(certForm.image_url)} alt="Certificate preview" style={{ marginTop: "0.5rem", maxHeight: 140, borderRadius: 8, border: "1px solid var(--border-subtle)" }} />
                     )
                   )}
                 </div>
@@ -755,7 +781,7 @@ export function AdminDashboard({
                 {error && <div className="alert-banner alert-banner--error">{error}</div>}
                 <div style={{ display: "flex", gap: "0.6rem" }}>
                   <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
-                    <Save size={14} />
+                    {certForm.id ? <Save size={14} /> : <Plus size={14} />}
                     {certForm.id ? "Update Certificate" : "Add Certificate"}
                   </button>
                   {certForm.id && (
@@ -768,30 +794,69 @@ export function AdminDashboard({
             </div>
 
             <div className="glass-card" style={{ padding: "1.5rem", display: "grid", gap: "0.75rem" }}>
-              <h2 style={{ marginTop: 0, fontFamily: "var(--font-display)", fontSize: "1.2rem" }}>
-                Certificates ({portfolio.certificates.length})
-              </h2>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
+                <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.2rem" }}>
+                  Certificates ({portfolio.certificates.length})
+                </h2>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setCertForm(emptyCert);
+                    setNotice("");
+                    setError("");
+                    certTitleInputRef.current?.focus();
+                  }}
+                >
+                  <Plus size={15} />
+                  Add Certificate
+                </button>
+              </div>
               {portfolio.certificates.map((c) => {
                 const fileBadge = c.image_url
                   ? c.image_url.toLowerCase().endsWith(".pdf")
                     ? "PDF attached"
-                    : "Image attached"
-                  : "No file yet";
+                    : "JPG photo attached"
+                  : "No photo yet";
                 return (
                 <div key={c.id} className="admin-item-row">
-                  <div>
-                    <strong>{c.title}</strong>
-                    <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                      {c.issuer || c.category} · <span style={{ color: c.image_url ? "var(--electric-blue)" : "var(--text-muted)" }}>{fileBadge}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0 }}>
+                    <div className="cert-row-thumb">
+                      {c.image_url && !c.image_url.toLowerCase().endsWith(".pdf") ? (
+                        <img src={resolveMediaUrl(c.image_url)} alt={c.title} />
+                      ) : (
+                        <Camera size={16} />
+                      )}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ display: "block" }}>{c.title}</strong>
+                      <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+                        {c.issuer || c.category} · <span style={{ color: c.image_url ? "var(--electric-blue)" : "var(--text-muted)" }}>{fileBadge}</span>
+                      </div>
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: "0.45rem" }}>
+                  <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap", alignItems: "center" }}>
+                    <label
+                      className="btn btn-outline-blue btn-sm"
+                      style={{ cursor: "pointer" }}
+                      title={`Upload JPG photo for ${c.title}`}
+                    >
+                      <Plus size={14} />
+                      Photo
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf"
+                        style={{ display: "none" }}
+                        onChange={(e) => uploadCertificateFile(e, c)}
+                      />
+                    </label>
                     <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCertForm(c)}>
-                      Edit / Upload
+                      Edit
                     </button>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
+                      aria-label={`Delete ${c.title}`}
                       onClick={() => handleAction(() => apiFetch(`/api/admin/certificates/${c.id}`, { method: "DELETE" }), "Certificate deleted.")}
                     >
                       <Trash2 size={14} />
