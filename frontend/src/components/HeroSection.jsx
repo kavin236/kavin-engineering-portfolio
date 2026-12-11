@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef } from "react";
 import { ArrowDownRight, Award, Cpu, Download, Github, Linkedin } from "lucide-react";
 import { getApiUrl } from "../api/client";
+import { PortfolioPdfButton } from "./PortfolioPdfButton";
 import { ShieldEmblem } from "./ShieldEmblem";
 import { WebGLGuard } from "./three/WebGLGuard";
 
@@ -128,6 +129,8 @@ export function HeroSection({ profile }) {
               <Award size={16} />
               View Certifications
             </button>
+
+            <PortfolioPdfButton className="btn btn-outline-blue" label="Download Portfolio PDF" />
 
             {profile.has_resume && (
               <a

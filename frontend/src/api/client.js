@@ -7,6 +7,9 @@ const RAW_BASE = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/
 
 export const hasRemoteBackend = Boolean(RAW_BASE) || import.meta.env.DEV;
 
+export const PORTFOLIO_PDF_FILENAME = "Kavin_M_Engineering_Portfolio.pdf";
+export const PORTFOLIO_PDF_URL = `${import.meta.env.BASE_URL}${PORTFOLIO_PDF_FILENAME}`;
+
 export function getApiUrl(path) {
   if (!path.startsWith("/")) {
     return `${RAW_BASE}/${path}`;

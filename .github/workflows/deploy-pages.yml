@@ -47,6 +47,7 @@ jobs:
           npm ci
           npm run build
           test -f dist/index.html
+          test -f dist/Kavin_M_Engineering_Portfolio.pdf
           test -f dist/images/staircase-lamp.jpg
           test -f dist/certificates/matlab-onramp.jpg
       - uses: actions/upload-pages-artifact@v3

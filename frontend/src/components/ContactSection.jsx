@@ -1,5 +1,6 @@
 import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+import { PortfolioPdfButton } from "./PortfolioPdfButton";
 import { ShieldEmblem } from "./ShieldEmblem";
 
 export function ContactSection({ profile }) {
@@ -49,6 +50,8 @@ export function ContactSection({ profile }) {
                   {profile.public_email}
                 </a>
               )}
+
+              <PortfolioPdfButton className="btn btn-secondary" label="Download Portfolio PDF" />
             </div>
           </div>
 

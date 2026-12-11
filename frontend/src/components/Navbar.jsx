@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Lock, Menu, ShieldCheck, X } from "lucide-react";
+import { PortfolioPdfButton } from "./PortfolioPdfButton";
 import { ShieldEmblem } from "./ShieldEmblem";
 
 const NAV_ITEMS = [
@@ -63,6 +64,12 @@ export function Navbar({ route, onNavigateAdmin, onNavigateHome }) {
           </nav>
 
           <div className="navbar__actions">
+            <PortfolioPdfButton
+              className="btn btn-secondary btn-sm btn-desktop-only"
+              label="Portfolio PDF"
+              iconSize={14}
+            />
+
             {route === "admin" ? (
               <button
                 type="button"
@@ -110,10 +117,15 @@ export function Navbar({ route, onNavigateAdmin, onNavigateHome }) {
             {item.label}
           </a>
         ))}
+        <PortfolioPdfButton
+          className="btn btn-primary"
+          label="Download Portfolio PDF"
+          onClick={() => setMobileOpen(false)}
+        />
         <button
           type="button"
           className="btn btn-outline-blue"
-          style={{ marginTop: "0.75rem" }}
+          style={{ marginTop: "0.35rem" }}
           onClick={() => {
             setMobileOpen(false);
             if (route === "admin") onNavigateHome("#top");
