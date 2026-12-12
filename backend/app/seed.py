@@ -176,6 +176,38 @@ DEFAULT_PROJECTS = [
         "is_concept": 1,
         "display_order": 6,
     },
+    {
+        "slug": "smart-library-management-system",
+        "title": "Smart Library Management System",
+        "category": "Software Projects",
+        "badge": "Full-Stack Web App",
+        "summary": "Full-stack library management and real-time Global Book Discovery web application built with Node.js, SQLite, Google Books API, and Open Library API.",
+        "working_principle": (
+            "Engineered with a zero-dependency Node.js HTTP server and SQLite (node:sqlite) paired with a responsive single-page frontend. "
+            "Searches Google Books as the primary external catalogue and supplements/falls back automatically via Open Library with two-tier "
+            "caching, rate-limit circuit breaking, and ISBN-10/13 deduplication. Strictly separates external catalogue discovery from "
+            "librarian-verified physical inventory (accession numbers, shelves, racks, and circulation hold queues) with Public Use, "
+            "Student, and Librarian access modes."
+        ),
+        "applications": [
+            "Real-time book discovery across historical, classical, Tamil, and newly published works",
+            "Librarian physical copy registration with automated bibliographic metadata import",
+            "Book issue, return, renewal, overdue fine calculation, reservations, and book requests",
+            "Mobile-responsive web interface accessible across desktop and smartphone browsers",
+        ],
+        "technologies": [
+            "Node.js & SQLite",
+            "Google Books & Open Library APIs",
+            "REST API & CORS",
+            "Responsive HTML/CSS/JS",
+        ],
+        "context_note": "Full-Stack Software Engineering Project – Discovery, Inventory & Circulation",
+        "image_url": "/images/smart-library.png",
+        "repo_url": "https://github.com/kavin236/smart-library-management-system",
+        "demo_url": "",
+        "is_concept": 0,
+        "display_order": 7,
+    },
 ]
 
 DEFAULT_CERTIFICATES = [
@@ -467,8 +499,8 @@ def seed_initial_data() -> None:
             )
 
         # Projects
-        if conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == 0:
-            for item in DEFAULT_PROJECTS:
+        for item in DEFAULT_PROJECTS:
+            if not conn.execute("SELECT 1 FROM projects WHERE slug = ?", (item["slug"],)).fetchone():
                 conn.execute(
                     """
                     INSERT INTO projects (

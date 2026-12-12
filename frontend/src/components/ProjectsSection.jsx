@@ -4,7 +4,7 @@ import { resolveMediaUrl } from "../api/client";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 import { ProjectModal } from "./ProjectModal";
 
-const CATEGORIES = ["All", "Maker Space Lab", "Hackathon Projects", "Academic Work"];
+const CATEGORIES = ["All", "Maker Space Lab", "Hackathon Projects", "Software Projects", "Academic Work"];
 
 export function ProjectsSection({ projects }) {
   const [selectedCategory, setSelectedCategory] = useState("All");

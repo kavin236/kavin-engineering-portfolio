@@ -198,6 +198,34 @@ export const FALLBACK_PORTFOLIO = {
       demo_url: "",
       is_concept: true,
     },
+    {
+      id: 7,
+      slug: "smart-library-management-system",
+      title: "Smart Library Management System",
+      category: "Software Projects",
+      badge: "Full-Stack Web App",
+      summary:
+        "Full-stack library management and real-time Global Book Discovery web application built with Node.js, SQLite, Google Books API, and Open Library API.",
+      working_principle:
+        "Engineered with a zero-dependency Node.js HTTP server and SQLite (node:sqlite) paired with a responsive single-page frontend. Searches Google Books as the primary external catalogue and supplements/falls back automatically via Open Library with two-tier caching, rate-limit circuit breaking, and ISBN-10/13 deduplication. Strictly separates external catalogue discovery from librarian-verified physical inventory (accession numbers, shelves, racks, and circulation hold queues) with Public Use, Student, and Librarian access modes.",
+      applications: [
+        "Real-time book discovery across historical, classical, Tamil, and newly published works",
+        "Librarian physical copy registration with automated bibliographic metadata import",
+        "Book issue, return, renewal, overdue fine calculation, reservations, and book requests",
+        "Mobile-responsive web interface accessible across desktop and smartphone browsers",
+      ],
+      technologies: [
+        "Node.js & SQLite",
+        "Google Books & Open Library APIs",
+        "REST API & CORS",
+        "Responsive HTML/CSS/JS",
+      ],
+      context_note: "Full-Stack Software Engineering Project – Discovery, Inventory & Circulation",
+      image_url: "/images/smart-library.png",
+      repo_url: "https://github.com/kavin236/smart-library-management-system",
+      demo_url: "",
+      is_concept: false,
+    },
   ],
   certificates: [
     {
@@ -319,24 +347,24 @@ export const FALLBACK_PORTFOLIO = {
   ],
   github_repositories: [
     {
+      id: 1493815619,
+      name: "smart-library-management-system",
+      full_name: "kavin236/smart-library-management-system",
+      description:
+        "Full-stack Smart Library Management System with real-time Global Book Discovery (Google Books + Open Library), physical inventory, circulation, and mobile-responsive UI.",
+      html_url: "https://github.com/kavin236/smart-library-management-system",
+      language: "JavaScript",
+      has_pages: false,
+    },
+    {
       id: 1474429885,
       name: "FOREST-GUARD-AI",
       full_name: "kavin236/FOREST-GUARD-AI",
       description:
         "AI-powered forest monitoring, wildfire early warning, resilient communication, and biodiversity intelligence.",
       html_url: "https://github.com/kavin236/FOREST-GUARD-AI",
-      language: "HTML",
+      language: "JavaScript",
       has_pages: true,
-    },
-    {
-      id: 1474605563,
-      name: "SIVA-CLOTHINGS",
-      full_name: "kavin236/SIVA-CLOTHINGS",
-      description:
-        "Siva Clothings – A modern and stylish clothing website built using HTML, CSS, and JavaScript. Features an elegant fashion homepage, product collection showcase, responsive design, contact section, interactive 50% sale popup, and smooth navigation. Designed to deliver a clean and premium shopping experience.",
-      html_url: "https://github.com/kavin236/SIVA-CLOTHINGS",
-      language: null,
-      has_pages: false,
     },
   ],
 };

@@ -18,24 +18,24 @@ router = APIRouter(prefix="/api", tags=["public"])
 # Real baseline fetched directly from https://api.github.com/users/kavin236/repos
 VERIFIED_GITHUB_FALLBACK = [
     {
+        "id": 1493815619,
+        "name": "smart-library-management-system",
+        "full_name": "kavin236/smart-library-management-system",
+        "description": "Full-stack Smart Library Management System with real-time Global Book Discovery (Google Books + Open Library), physical inventory, circulation, and mobile-responsive UI.",
+        "html_url": "https://github.com/kavin236/smart-library-management-system",
+        "language": "JavaScript",
+        "has_pages": False,
+        "updated_at": "2026-12-12T11:17:07Z",
+    },
+    {
         "id": 1474429885,
         "name": "FOREST-GUARD-AI",
         "full_name": "kavin236/FOREST-GUARD-AI",
         "description": "AI-powered forest monitoring, wildfire early warning, resilient communication, and biodiversity intelligence.",
         "html_url": "https://github.com/kavin236/FOREST-GUARD-AI",
-        "language": "HTML",
+        "language": "JavaScript",
         "has_pages": True,
-        "updated_at": "2026-11-27T13:09:22Z",
-    },
-    {
-        "id": 1474605563,
-        "name": "SIVA-CLOTHINGS",
-        "full_name": "kavin236/SIVA-CLOTHINGS",
-        "description": "Siva Clothings – A modern and stylish clothing website built using HTML, CSS, and JavaScript. Features an elegant fashion homepage, product collection showcase, responsive design, contact section, interactive 50% sale popup, and smooth navigation. Designed to deliver a clean and premium shopping experience.",
-        "html_url": "https://github.com/kavin236/SIVA-CLOTHINGS",
-        "language": None,
-        "has_pages": False,
-        "updated_at": "2026-11-27T16:36:10Z",
+        "updated_at": "2026-12-12T13:00:32Z",
     },
 ]
 
