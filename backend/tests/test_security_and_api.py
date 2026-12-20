@@ -53,10 +53,12 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
     assert len(data["projects"]) == 8
     assert any(p["slug"] == "smart-library-management-system" for p in data["projects"])
     assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
-    assert len(data["certificates"]) == 8
+    assert len(data["certificates"]) == 9
+    assert any("Certificate of Participation" in c["title"] and c["website_url"] for c in data["certificates"])
     assert len(data["skills"]) == 12
     assert len(data["activities"]) == 11
     assert len(data["achievements"]) == 5
+    assert any(a["website_url"] == "https://cap-hostel-attendance-production.up.railway.app" for a in data["achievements"])
     assert data["profile"]["has_resume"] is False
     assert client.get("/api/resume").status_code == 404
 

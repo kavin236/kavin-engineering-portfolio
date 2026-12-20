@@ -144,7 +144,7 @@ export function CertificateModal({ certificate, onClose }) {
           </p>
         )}
 
-        {(fileUrl || certificate.linkedin_post_url) && (
+        {(fileUrl || certificate.website_url || certificate.repo_url || certificate.linkedin_post_url) && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginBottom: "0.9rem" }}>
             {fileUrl && (
               <a
@@ -156,6 +156,28 @@ export function CertificateModal({ certificate, onClose }) {
               >
                 {isPdf ? <FileText size={14} /> : <Download size={14} />}
                 Download Certificate
+              </a>
+            )}
+            {certificate.website_url && (
+              <a
+                href={certificate.website_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm"
+              >
+                Open Attendance Website
+                <ExternalLink size={13} />
+              </a>
+            )}
+            {certificate.repo_url && (
+              <a
+                href={certificate.repo_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                View GitHub Repo
+                <ExternalLink size={13} />
               </a>
             )}
             {certificate.linkedin_post_url && (

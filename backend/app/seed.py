@@ -295,6 +295,39 @@ DEFAULT_CERTIFICATES = [
         "display_order": 4,
     },
     {
+        "title": "Fusion 2026 – 24-Hour Hardware Hackathon (Runner / 2nd Prize Shield)",
+        "issuer": "KPR Institute of Engineering and Technology — Dept. of First Year Engineering & IIC",
+        "category": "Hackathons & Competitions",
+        "issued_date": "04 – 05 December 2026",
+        "linkedin_post_url": "",
+        "website_url": "https://cap-hostel-attendance-production.up.railway.app",
+        "repo_url": "https://github.com/kavin236/cap-hostel-attendance",
+        "description": (
+            "Awarded Runner (Second Prize) Shield & Trophy at the Fusion 2026 24-Hour Hardware Hackathon "
+            "(Theme 1 – Smart Campus and Buildings) for building CAP – Smart Hostel Attendance Management System "
+            "with Team The Outlaws."
+        ),
+        "image_url": "/certificates/fusion-2026-runner-trophy.jpg",
+        "verified_note": "Verified Fusion 2026 Runner (Second Prize) shield/trophy photograph.",
+        "display_order": 5,
+    },
+    {
+        "title": "Fusion 2026 – 24-Hour Hardware Hackathon (Certificate of Participation)",
+        "issuer": "KPR Institute of Engineering and Technology — Dept. of First Year Engineering & IIC",
+        "category": "Hackathons & Competitions",
+        "issued_date": "04 – 05 December 2026",
+        "linkedin_post_url": "",
+        "website_url": "https://cap-hostel-attendance-production.up.railway.app",
+        "repo_url": "https://github.com/kavin236/cap-hostel-attendance",
+        "description": (
+            "Official Certificate of Participation for Kavin M (I EC-A) in FUSION 2026 – 24-Hours Hardware Hackathon "
+            "on Theme 1 – Smart Campus and Buildings, organized by Dept. of First Year Engineering & IIC on 04–05 Dec 2026."
+        ),
+        "image_url": "/certificates/fusion-2026-certificate.jpg",
+        "verified_note": "Verified official Fusion 2026 participation certificate converted to JPG.",
+        "display_order": 6,
+    },
+    {
         "title": "Smart India Hackathon (SIH) Participation",
         "issuer": "Smart India Hackathon (SIH)",
         "category": "Hackathons & Competitions",
@@ -303,22 +336,7 @@ DEFAULT_CERTIFICATES = [
         "description": "Participated in the Smart India Hackathon initiative, collaborating on structured problem decomposition and engineering ideation.",
         "image_url": "/certificates/sih-participation.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
-        "display_order": 6,
-    },
-    {
-        "title": "Fusion 2026 – 24-Hour Hardware Hackathon (Runner / 2nd Prize)",
-        "issuer": "KPR Institute of Engineering and Technology — Dept. of First Year Engineering & IIC",
-        "category": "Hackathons & Competitions",
-        "issued_date": "04 – 05 December 2026",
-        "linkedin_post_url": "",
-        "description": (
-            "Awarded Runner (Second Prize) at the Fusion 2026 24-Hour Hardware Hackathon for building "
-            "CAP – Smart Hostel Attendance Management System with Team The Outlaws in recognition of "
-            "outstanding innovation and a working software-hardware prototype."
-        ),
-        "image_url": "/certificates/fusion-2026-runner-trophy.jpg",
-        "verified_note": "Verified Fusion 2026 Runner (Second Prize) trophy photograph.",
-        "display_order": 5,
+        "display_order": 7,
     },
     {
         "title": "KIT International Hackathon 5.0 – Round 1 Participation",
@@ -329,7 +347,7 @@ DEFAULT_CERTIFICATES = [
         "description": "Participated in Round 1 of KIT International Hackathon 5.0, contributing to the ForestGuard AI environmental monitoring concept.",
         "image_url": "/certificates/kit-hackathon-round1.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
-        "display_order": 7,
+        "display_order": 8,
     },
     {
         "title": "Waste to Health Project Expo Certificate",
@@ -340,7 +358,7 @@ DEFAULT_CERTIFICATES = [
         "description": "Presented practical sustainability and engineering ideas at the Waste to Health Project Expo.",
         "image_url": "/certificates/waste-to-health-expo.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
-        "display_order": 8,
+        "display_order": 9,
     },
 ]
 
@@ -459,10 +477,12 @@ DEFAULT_ACHIEVEMENTS = [
         "category": "Hackathon · 2nd Prize",
         "summary": (
             "Awarded Runner (Second Prize) on 04–05 December 2026 at KPRIET & IIC's Fusion 2026 24-Hour Hardware Hackathon "
-            "with Team The Outlaws for CAP – Smart Hostel Attendance Management System (Python/Flask, OpenCV YuNet + SFace, "
-            "SQLite, ESP32-WROOM-32 hardware feedback, and live web dashboard)."
+            "(Theme 1 – Smart Campus and Buildings) with Team The Outlaws for CAP – Smart Hostel Attendance Management System "
+            "(Python/Flask, OpenCV YuNet + SFace, SQLite, ESP32-WROOM-32 hardware feedback, and live web dashboard)."
         ),
-        "context": "Fusion 2026 – 24-Hour Hardware Hackathon · CAP Hostel Attendance (cap-hostel-attendance-production.up.railway.app)",
+        "context": "Fusion 2026 – 24-Hour Hardware Hackathon · KPRIET & IIC · Team The Outlaws",
+        "website_url": "https://cap-hostel-attendance-production.up.railway.app",
+        "repo_url": "https://github.com/kavin236/cap-hostel-attendance",
         "display_order": 1,
     },
     {
@@ -608,8 +628,8 @@ def seed_initial_data() -> None:
                     """
                     INSERT INTO certificates (
                         title, issuer, category, issued_date, linkedin_post_url,
-                        description, image_url, verified_note, display_order, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        website_url, repo_url, description, image_url, verified_note, display_order, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         cert["title"],
@@ -617,6 +637,8 @@ def seed_initial_data() -> None:
                         cert["category"],
                         cert["issued_date"],
                         cert["linkedin_post_url"],
+                        cert.get("website_url", ""),
+                        cert.get("repo_url", ""),
                         cert["description"],
                         cert["image_url"],
                         cert["verified_note"],
@@ -685,14 +707,16 @@ def seed_initial_data() -> None:
             for ach in DEFAULT_ACHIEVEMENTS:
                 conn.execute(
                     """
-                    INSERT INTO achievements (title, category, summary, context, display_order)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO achievements (title, category, summary, context, website_url, repo_url, display_order)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         ach["title"],
                         ach["category"],
                         ach["summary"],
                         ach["context"],
+                        ach.get("website_url", ""),
+                        ach.get("repo_url", ""),
                         ach["display_order"],
                     ),
                 )

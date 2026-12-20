@@ -83,12 +83,14 @@ class CertificatePayload(BaseModel):
     category: str = Field(..., min_length=2, max_length=100)
     issued_date: str = Field(default="", max_length=80)
     linkedin_post_url: str = Field(default="", max_length=400)
+    website_url: str = Field(default="", max_length=400)
+    repo_url: str = Field(default="", max_length=400)
     description: str = Field(default="", max_length=800)
     image_url: str = Field(default="", max_length=500)
     verified_note: str = Field(default="", max_length=300)
     display_order: int = 0
 
-    @field_validator("image_url", "linkedin_post_url")
+    @field_validator("image_url", "linkedin_post_url", "website_url", "repo_url")
     @classmethod
     def check_cert_urls(cls, value: str) -> str:
         return _validate_safe_url(value)
@@ -116,4 +118,11 @@ class AchievementPayload(BaseModel):
     category: str = Field(..., min_length=2, max_length=100)
     summary: str = Field(..., min_length=4, max_length=800)
     context: str = Field(default="", max_length=300)
+    website_url: str = Field(default="", max_length=400)
+    repo_url: str = Field(default="", max_length=400)
     display_order: int = 0
+
+    @field_validator("website_url", "repo_url")
+    @classmethod
+    def check_achievement_urls(cls, value: str) -> str:
+        return _validate_safe_url(value)

@@ -150,7 +150,7 @@ def get_public_portfolio() -> dict:
         certificates = [
             dict(row)
             for row in conn.execute(
-                "SELECT id, title, issuer, category, issued_date, linkedin_post_url, description, image_url, verified_note, display_order, updated_at FROM certificates ORDER BY display_order ASC, id ASC"
+                "SELECT id, title, issuer, category, issued_date, linkedin_post_url, website_url, repo_url, description, image_url, verified_note, display_order, updated_at FROM certificates ORDER BY display_order ASC, id ASC"
             ).fetchall()
         ]
 
@@ -171,7 +171,7 @@ def get_public_portfolio() -> dict:
         achievements = [
             dict(row)
             for row in conn.execute(
-                "SELECT id, title, category, summary, context, display_order FROM achievements ORDER BY display_order ASC, id ASC"
+                "SELECT id, title, category, summary, context, website_url, repo_url, display_order FROM achievements ORDER BY display_order ASC, id ASC"
             ).fetchall()
         ]
 

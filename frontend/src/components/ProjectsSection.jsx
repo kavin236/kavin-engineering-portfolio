@@ -121,7 +121,7 @@ export function ProjectsSection({ projects }) {
                       className="btn btn-outline-blue btn-sm"
                       aria-label={`Open ${project.title} live website`}
                     >
-                      Live Site
+                      {project.slug === "cap-smart-hostel-attendance" ? "Attendance Website" : "Live Website"}
                       <ExternalLink size={13} />
                     </a>
                   )}

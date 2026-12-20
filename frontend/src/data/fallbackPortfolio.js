@@ -308,15 +308,31 @@ export const FALLBACK_PORTFOLIO = {
     },
     {
       id: 8,
-      title: "Fusion 2026 – 24-Hour Hardware Hackathon (Runner / 2nd Prize)",
+      title: "Fusion 2026 – 24-Hour Hardware Hackathon (Runner / 2nd Prize Shield)",
       issuer: "KPR Institute of Engineering and Technology — Dept. of First Year Engineering & IIC",
       category: "Hackathons & Competitions",
       issued_date: "04 – 05 December 2026",
       linkedin_post_url: "",
+      website_url: "https://cap-hostel-attendance-production.up.railway.app",
+      repo_url: "https://github.com/kavin236/cap-hostel-attendance",
       description:
-        "Awarded Runner (Second Prize) at the Fusion 2026 24-Hour Hardware Hackathon for building CAP – Smart Hostel Attendance Management System with Team The Outlaws in recognition of outstanding innovation and a working software-hardware prototype.",
+        "Awarded Runner (Second Prize) Shield & Trophy at the Fusion 2026 24-Hour Hardware Hackathon (Theme 1 – Smart Campus and Buildings) for building CAP – Smart Hostel Attendance Management System with Team The Outlaws.",
       image_url: "/certificates/fusion-2026-runner-trophy.jpg",
-      verified_note: "Verified Fusion 2026 Runner (Second Prize) trophy photograph.",
+      verified_note: "Verified Fusion 2026 Runner (Second Prize) shield/trophy photograph.",
+    },
+    {
+      id: 9,
+      title: "Fusion 2026 – 24-Hour Hardware Hackathon (Certificate of Participation)",
+      issuer: "KPR Institute of Engineering and Technology — Dept. of First Year Engineering & IIC",
+      category: "Hackathons & Competitions",
+      issued_date: "04 – 05 December 2026",
+      linkedin_post_url: "",
+      website_url: "https://cap-hostel-attendance-production.up.railway.app",
+      repo_url: "https://github.com/kavin236/cap-hostel-attendance",
+      description:
+        "Official Certificate of Participation for Kavin M (I EC-A) in FUSION 2026 – 24-Hours Hardware Hackathon on Theme 1 – Smart Campus and Buildings, organized by Dept. of First Year Engineering & IIC on 04–05 Dec 2026.",
+      image_url: "/certificates/fusion-2026-certificate.jpg",
+      verified_note: "Verified official Fusion 2026 participation certificate converted to JPG.",
     },
     {
       id: 5,
@@ -383,7 +399,16 @@ export const FALLBACK_PORTFOLIO = {
     { id: 11, title: "Fusion 2026 – 24-Hour Hardware Hackathon (2nd Prize / Runner)", topic_type: "Hackathon", summary: "Won Second Prize (Runner) at KPRIET's Fusion 2026 24-Hour Hardware Hackathon with Team The Outlaws for building CAP – Smart Hostel Attendance Management System (Flask, OpenCV YuNet/SFace, SQLite, ESP32-WROOM-32, and live web dashboard).", linkedin_post_url: "", date_label: "04–05 Dec 2026" },
   ],
   achievements: [
-    { id: 5, title: "Second Prize (Runner) – Fusion 2026 (24-Hour Hardware Hackathon)", category: "Hackathon · 2nd Prize", summary: "Awarded Runner (Second Prize) on 04–05 December 2026 at KPRIET & IIC's Fusion 2026 24-Hour Hardware Hackathon with Team The Outlaws for CAP – Smart Hostel Attendance Management System (Python/Flask, OpenCV YuNet + SFace, SQLite, ESP32-WROOM-32 hardware feedback, and live web dashboard).", context: "Fusion 2026 – 24-Hour Hardware Hackathon · CAP Hostel Attendance (cap-hostel-attendance-production.up.railway.app)" },
+    {
+      id: 5,
+      title: "Second Prize (Runner) – Fusion 2026 (24-Hour Hardware Hackathon)",
+      category: "Hackathon · 2nd Prize",
+      summary:
+        "Awarded Runner (Second Prize) on 04–05 December 2026 at KPRIET & IIC's Fusion 2026 24-Hour Hardware Hackathon (Theme 1 – Smart Campus and Buildings) with Team The Outlaws for CAP – Smart Hostel Attendance Management System (Python/Flask, OpenCV YuNet + SFace, SQLite, ESP32-WROOM-32 hardware feedback, and live web dashboard).",
+      context: "Fusion 2026 – 24-Hour Hardware Hackathon · KPRIET & IIC · Team The Outlaws",
+      website_url: "https://cap-hostel-attendance-production.up.railway.app",
+      repo_url: "https://github.com/kavin236/cap-hostel-attendance",
+    },
     { id: 1, title: "Smart India Hackathon (SIH) Participant", category: "Hackathon", summary: "Engaged in national-level hackathon problem formulation and collaborative solution design.", context: "Smart India Hackathon" },
     { id: 2, title: "KIT International Hackathon 5.0 – Round 1 Participant", category: "Hackathon", summary: "Presented the ForestGuard AI wildfire warning and environmental monitoring concept in Round 1.", context: "KIT International Hackathon 5.0" },
     { id: 3, title: "Smart Move Hackathon Concept Contributor", category: "Hackathon", summary: "Formulated the CropGuard AI smart agriculture and crop disease monitoring concept.", context: "Smart Move Hackathon" },

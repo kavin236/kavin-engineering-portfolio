@@ -190,8 +190,8 @@ def create_certificate(payload: CertificatePayload) -> dict:
             """
             INSERT INTO certificates (
                 title, issuer, category, issued_date, linkedin_post_url,
-                description, image_url, verified_note, display_order, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                website_url, repo_url, description, image_url, verified_note, display_order, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 payload.title.strip(),
@@ -199,6 +199,8 @@ def create_certificate(payload: CertificatePayload) -> dict:
                 payload.category.strip(),
                 payload.issued_date.strip(),
                 payload.linkedin_post_url.strip(),
+                payload.website_url.strip(),
+                payload.repo_url.strip(),
                 payload.description.strip(),
                 payload.image_url.strip(),
                 payload.verified_note.strip(),
@@ -219,7 +221,8 @@ def update_certificate(cert_id: int, payload: CertificatePayload) -> dict:
             """
             UPDATE certificates
             SET title = ?, issuer = ?, category = ?, issued_date = ?, linkedin_post_url = ?,
-                description = ?, image_url = ?, verified_note = ?, display_order = ?, updated_at = ?
+                website_url = ?, repo_url = ?, description = ?, image_url = ?, verified_note = ?,
+                display_order = ?, updated_at = ?
             WHERE id = ?
             """,
             (
@@ -228,6 +231,8 @@ def update_certificate(cert_id: int, payload: CertificatePayload) -> dict:
                 payload.category.strip(),
                 payload.issued_date.strip(),
                 payload.linkedin_post_url.strip(),
+                payload.website_url.strip(),
+                payload.repo_url.strip(),
                 payload.description.strip(),
                 payload.image_url.strip(),
                 payload.verified_note.strip(),
@@ -351,8 +356,16 @@ def delete_activity(activity_id: int) -> dict:
 def create_achievement(payload: AchievementPayload) -> dict:
     with get_db() as conn:
         cur = conn.execute(
-            "INSERT INTO achievements (title, category, summary, context, display_order) VALUES (?, ?, ?, ?, ?)",
-            (payload.title.strip(), payload.category.strip(), payload.summary.strip(), payload.context.strip(), payload.display_order),
+            "INSERT INTO achievements (title, category, summary, context, website_url, repo_url, display_order) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                payload.title.strip(),
+                payload.category.strip(),
+                payload.summary.strip(),
+                payload.context.strip(),
+                payload.website_url.strip(),
+                payload.repo_url.strip(),
+                payload.display_order,
+            ),
         )
         ach_id = cur.lastrowid
         log_security_event(conn, "ADMIN_CREATE_ACHIEVEMENT", f"Added achievement '{payload.title}'")
@@ -363,8 +376,17 @@ def create_achievement(payload: AchievementPayload) -> dict:
 def update_achievement(ach_id: int, payload: AchievementPayload) -> dict:
     with get_db() as conn:
         cur = conn.execute(
-            "UPDATE achievements SET title = ?, category = ?, summary = ?, context = ?, display_order = ? WHERE id = ?",
-            (payload.title.strip(), payload.category.strip(), payload.summary.strip(), payload.context.strip(), payload.display_order, ach_id),
+            "UPDATE achievements SET title = ?, category = ?, summary = ?, context = ?, website_url = ?, repo_url = ?, display_order = ? WHERE id = ?",
+            (
+                payload.title.strip(),
+                payload.category.strip(),
+                payload.summary.strip(),
+                payload.context.strip(),
+                payload.website_url.strip(),
+                payload.repo_url.strip(),
+                payload.display_order,
+                ach_id,
+            ),
         )
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail="Achievement not found.")

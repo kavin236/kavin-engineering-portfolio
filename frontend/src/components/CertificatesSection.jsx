@@ -141,6 +141,28 @@ export function CertificatesSection({ certificates, achievements }) {
                     <Eye size={14} />
                     View Certificate
                   </button>
+                  {cert.website_url && (
+                    <a
+                      href={cert.website_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary btn-sm"
+                    >
+                      Attendance Website
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                  {cert.repo_url && (
+                    <a
+                      href={cert.repo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-ghost btn-sm"
+                    >
+                      Repo
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
                   {cert.linkedin_post_url && (
                     <a
                       href={cert.linkedin_post_url}
@@ -193,6 +215,32 @@ export function CertificatesSection({ certificates, achievements }) {
                   <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-silver)" }}>
                     {ach.summary}
                   </p>
+                  {(ach.website_url || ach.repo_url) && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", marginTop: "0.85rem" }}>
+                      {ach.website_url && (
+                        <a
+                          href={ach.website_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-primary btn-sm"
+                        >
+                          Open Attendance Website
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                      {ach.repo_url && (
+                        <a
+                          href={ach.repo_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-outline-blue btn-sm"
+                        >
+                          GitHub Repo
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

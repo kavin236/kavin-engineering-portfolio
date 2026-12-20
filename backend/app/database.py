@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS certificates (
     category TEXT NOT NULL,          -- 'Programming & Technology' | 'Cybersecurity & IoT' | 'Engineering & Electronics' | 'Hackathons & Competitions' | 'Workshops & Other Achievements'
     issued_date TEXT NOT NULL DEFAULT '',
     linkedin_post_url TEXT NOT NULL DEFAULT '',
+    website_url TEXT NOT NULL DEFAULT '',
+    repo_url TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
     image_url TEXT NOT NULL DEFAULT '',
     verified_note TEXT NOT NULL DEFAULT '',
@@ -89,6 +91,8 @@ CREATE TABLE IF NOT EXISTS achievements (
     category TEXT NOT NULL,
     summary TEXT NOT NULL,
     context TEXT NOT NULL DEFAULT '',
+    website_url TEXT NOT NULL DEFAULT '',
+    repo_url TEXT NOT NULL DEFAULT '',
     display_order INTEGER NOT NULL DEFAULT 0
 );
 
@@ -172,6 +176,19 @@ def init_db() -> None:
             conn.execute("ALTER TABLE certificates ADD COLUMN issued_date TEXT NOT NULL DEFAULT ''")
         if "linkedin_post_url" not in cert_cols:
             conn.execute("ALTER TABLE certificates ADD COLUMN linkedin_post_url TEXT NOT NULL DEFAULT ''")
+        if "website_url" not in cert_cols:
+            conn.execute("ALTER TABLE certificates ADD COLUMN website_url TEXT NOT NULL DEFAULT ''")
+        if "repo_url" not in cert_cols:
+            conn.execute("ALTER TABLE certificates ADD COLUMN repo_url TEXT NOT NULL DEFAULT ''")
+
+        ach_cols = {
+            row[1]
+            for row in conn.execute("PRAGMA table_info(achievements)").fetchall()
+        }
+        if "website_url" not in ach_cols:
+            conn.execute("ALTER TABLE achievements ADD COLUMN website_url TEXT NOT NULL DEFAULT ''")
+        if "repo_url" not in ach_cols:
+            conn.execute("ALTER TABLE achievements ADD COLUMN repo_url TEXT NOT NULL DEFAULT ''")
         conn.commit()
 
 

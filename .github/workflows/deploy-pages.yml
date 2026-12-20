@@ -52,6 +52,7 @@ jobs:
           test -f dist/images/cap-hostel-attendance.png
           test -f dist/certificates/matlab-onramp.jpg
           test -f dist/certificates/fusion-2026-runner-trophy.jpg
+          test -f dist/certificates/fusion-2026-certificate.jpg
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
