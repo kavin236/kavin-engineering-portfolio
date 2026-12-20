@@ -23,6 +23,22 @@ def _count_recent_alerts(conn: sqlite3.Connection, hours: int = 1) -> int:
     return int(row["cnt"]) if row else 0
 
 
+def _resolve_resend_from(configured_from: str) -> str:
+    """Use Resend's onboarding sender unless a custom non-free domain is configured."""
+    raw = (configured_from or "").strip()
+    lowered = raw.lower()
+    if (
+        not raw
+        or "@localhost" in lowered
+        or "@yourdomain.com" in lowered
+        or "@gmail.com" in lowered
+        or "@yahoo.com" in lowered
+        or "@outlook.com" in lowered
+    ):
+        return "Portfolio Security <onboarding@resend.dev>"
+    return raw
+
+
 def _dispatch_email(recipient: str, subject: str, body_text: str) -> tuple[str, str]:
     """Send email via Resend HTTP API or SMTP if configured; else persist securely in audit outbox."""
     settings = get_settings()
@@ -32,11 +48,11 @@ def _dispatch_email(recipient: str, subject: str, body_text: str) -> tuple[str, 
             resp = httpx.post(
                 "https://api.resend.com/emails",
                 headers={
-                    "Authorization": f"Bearer {settings.resend_api_key}",
+                    "Authorization": f"Bearer {settings.resend_api_key.strip()}",
                     "Content-Type": "application/json",
                 },
                 json={
-                    "from": settings.email_from,
+                    "from": _resolve_resend_from(settings.email_from),
                     "to": [recipient],
                     "subject": subject,
                     "text": body_text,
@@ -51,17 +67,24 @@ def _dispatch_email(recipient: str, subject: str, body_text: str) -> tuple[str, 
 
     if settings.smtp_host and settings.smtp_user and settings.smtp_pass:
         try:
+            smtp_user = settings.smtp_user.strip()
+            smtp_pass = settings.smtp_pass.replace(" ", "").strip()
             msg = EmailMessage()
             msg["Subject"] = subject
-            msg["From"] = settings.email_from or settings.smtp_user
+            msg["From"] = settings.email_from or smtp_user
             msg["To"] = recipient
             msg.set_content(body_text)
 
-            with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
-                if settings.smtp_use_tls:
-                    server.starttls()
-                server.login(settings.smtp_user, settings.smtp_pass)
-                server.send_message(msg)
+            if settings.smtp_port == 465:
+                with smtplib.SMTP_SSL(settings.smtp_host.strip(), settings.smtp_port, timeout=10) as server:
+                    server.login(smtp_user, smtp_pass)
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(settings.smtp_host.strip(), settings.smtp_port, timeout=10) as server:
+                    if settings.smtp_use_tls:
+                        server.starttls()
+                    server.login(smtp_user, smtp_pass)
+                    server.send_message(msg)
             return "sent_smtp", f"SMTP sent via {settings.smtp_host}"
         except Exception as exc:
             return "failed", f"SMTP exception: {type(exc).__name__}"

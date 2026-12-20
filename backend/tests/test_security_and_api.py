@@ -503,3 +503,29 @@ def test_email_based_6digit_recovery_flow(isolated_env):
     )
     assert login_ok.status_code == 200
     assert login_ok.json()["authenticated"] is True
+
+
+def test_resend_provider_delivery_and_gmail_sender_fallback(isolated_env, monkeypatch: pytest.MonkeyPatch):
+    client, _, _ = isolated_env
+    captured: dict = {}
+
+    class FakeResp:
+        status_code = 200
+
+    def fake_post(url, headers=None, json=None, timeout=10.0):
+        captured["url"] = url
+        captured["json"] = json
+        return FakeResp()
+
+    monkeypatch.setenv("RESEND_API_KEY", "re_test_dummy_key_123456")
+    monkeypatch.setenv("EMAIL_FROM", "Portfolio Security <kavin236k@gmail.com>")
+    monkeypatch.setattr("app.email_service.httpx.post", fake_post)
+
+    assert client.get("/api/auth/status").json()["email_configured"] is True
+
+    res = client.post("/api/auth/recovery-request", json={"email": "kavin236k@gmail.com"})
+    assert res.status_code == 200
+    assert res.json()["email_configured"] is True
+    assert res.json()["email_delivered"] is True
+    assert captured["json"]["from"] == "Portfolio Security <onboarding@resend.dev>"
+    assert captured["json"]["to"] == ["kavin236k@gmail.com"]
