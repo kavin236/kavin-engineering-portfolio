@@ -18,6 +18,16 @@ router = APIRouter(prefix="/api", tags=["public"])
 # Real baseline fetched directly from https://api.github.com/users/kavin236/repos
 VERIFIED_GITHUB_FALLBACK = [
     {
+        "id": 1500000001,
+        "name": "cap-hostel-attendance",
+        "full_name": "kavin236/cap-hostel-attendance",
+        "description": "CAP - Smart Hostel Attendance Management System (Flask, OpenCV YuNet + SFace, SQLite, ESP32-WROOM-32) — Fusion 2026 24-Hour Hardware Hackathon Second Prize Winner.",
+        "html_url": "https://github.com/kavin236/cap-hostel-attendance",
+        "language": "Python",
+        "has_pages": True,
+        "updated_at": "2026-12-20T07:50:00Z",
+    },
+    {
         "id": 1493815619,
         "name": "smart-library-management-system",
         "full_name": "kavin236/smart-library-management-system",

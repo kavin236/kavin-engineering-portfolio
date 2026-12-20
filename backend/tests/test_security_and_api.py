@@ -50,11 +50,13 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
     data = res.json()
     assert data["profile"]["name"] == "Kavin M"
     assert data["profile"]["institution"] == "KPR Institute of Engineering and Technology"
-    assert len(data["projects"]) == 7
+    assert len(data["projects"]) == 8
     assert any(p["slug"] == "smart-library-management-system" for p in data["projects"])
-    assert len(data["certificates"]) == 7
+    assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
+    assert len(data["certificates"]) == 8
     assert len(data["skills"]) == 12
-    assert len(data["activities"]) == 10
+    assert len(data["activities"]) == 11
+    assert len(data["achievements"]) == 5
     assert data["profile"]["has_resume"] is False
     assert client.get("/api/resume").status_code == 404
 

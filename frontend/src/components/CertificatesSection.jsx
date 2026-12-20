@@ -77,7 +77,16 @@ export function CertificatesSection({ certificates, achievements }) {
                         <div className="cert-card__issuer">PDF Certificate Attached</div>
                       </>
                     ) : (
-                      <img src={resolveMediaUrl(cert.image_url)} alt={cert.title} loading="lazy" />
+                      <img
+                        src={resolveMediaUrl(cert.image_url)}
+                        alt={cert.title}
+                        loading="lazy"
+                        style={
+                          cert.image_url.includes("trophy")
+                            ? { objectFit: "contain", background: "#050b18" }
+                            : undefined
+                        }
+                      />
                     )
                   ) : (
                     <>
@@ -161,13 +170,26 @@ export function CertificatesSection({ certificates, achievements }) {
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
+                      alignItems: "flex-start",
                       gap: "0.75rem",
                       marginBottom: "0.35rem",
                     }}
                   >
                     <strong style={{ fontFamily: "var(--font-display)" }}>{ach.title}</strong>
-                    <span className="tech-tag">{ach.category}</span>
+                    <span className="tech-tag" style={{ flexShrink: 0 }}>{ach.category}</span>
                   </div>
+                  {ach.context && (
+                    <div
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.72rem",
+                        color: "var(--electric-blue)",
+                        marginBottom: "0.35rem",
+                      }}
+                    >
+                      {ach.context}
+                    </div>
+                  )}
                   <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-silver)" }}>
                     {ach.summary}
                   </p>

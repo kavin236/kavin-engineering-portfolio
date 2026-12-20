@@ -187,9 +187,9 @@ export function ProjectModal({ project, onClose }) {
                   href={project.demo_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-primary btn-sm"
                 >
-                  View Reference
+                  Open Live Website
                   <ExternalLink size={14} />
                 </a>
               )}

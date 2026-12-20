@@ -113,6 +113,19 @@ export function ProjectsSection({ projects }) {
                     <ArrowUpRight size={15} />
                   </button>
 
+                  {project.demo_url && (
+                    <a
+                      href={project.demo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline-blue btn-sm"
+                      aria-label={`Open ${project.title} live website`}
+                    >
+                      Live Site
+                      <ExternalLink size={13} />
+                    </a>
+                  )}
+
                   {project.repo_url && (
                     <a
                       href={project.repo_url}

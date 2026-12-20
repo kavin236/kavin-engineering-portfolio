@@ -49,7 +49,9 @@ jobs:
           test -f dist/index.html
           test -f dist/Kavin_M_Engineering_Portfolio.pdf
           test -f dist/images/staircase-lamp.jpg
+          test -f dist/images/cap-hostel-attendance.png
           test -f dist/certificates/matlab-onramp.jpg
+          test -f dist/certificates/fusion-2026-runner-trophy.jpg
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
