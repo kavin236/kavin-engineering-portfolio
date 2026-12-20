@@ -450,3 +450,56 @@ def test_rate_limiting_honeypot_recovery_and_uploads(isolated_env, monkeypatch: 
     r_limited = client.post("/api/auth/login", json={"username": "Kavin M", "password": new_pw})
     assert r_limited.status_code == 429
     assert "Retry-After" in r_limited.headers
+
+
+def test_email_based_6digit_recovery_flow(isolated_env):
+    client, _, _ = isolated_env
+
+    # Auth status exposes email_configured flag cleanly
+    st = client.get("/api/auth/status")
+    assert st.status_code == 200
+    assert st.json()["email_configured"] is False
+
+    # Wrong email must not issue any recovery code
+    wrong_rec = client.post("/api/auth/recovery-request", json={"email": "wrong@example.com"})
+    assert wrong_rec.status_code == 200
+    with get_db() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM recovery_tokens").fetchone()[0] == 0
+
+    # Registered email generates a 6-digit numeric code (never leaked in HTTP response)
+    ok_rec = client.post("/api/auth/recovery-request", json={"email": "kavin236k@gmail.com"})
+    assert ok_rec.status_code == 200
+    assert "instructions" in ok_rec.text.lower()
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT body_text FROM security_email_outbox ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        assert row is not None
+        lines = row["body_text"].splitlines()
+        idx = next(i + 1 for i, l in enumerate(lines) if "One-Time Recovery Token" in l)
+        code = lines[idx].strip()
+        assert len(code) == 6 and code.isdigit()
+        assert code not in ok_rec.text
+
+    # Reset password using the 6-digit code
+    updated_pw = f"EmailReset_{secrets.token_urlsafe(8)}!"
+    conf = client.post(
+        "/api/auth/recovery-confirm",
+        json={"token": code, "new_password": updated_pw},
+    )
+    assert conf.status_code == 200
+
+    # Reusing the same 6-digit code must fail
+    reuse = client.post(
+        "/api/auth/recovery-confirm",
+        json={"token": code, "new_password": updated_pw + "2"},
+    )
+    assert reuse.status_code == 400
+
+    # Sign in with the newly reset password succeeds
+    login_ok = client.post(
+        "/api/auth/login",
+        json={"username": "Kavin M", "password": updated_pw},
+    )
+    assert login_ok.status_code == 200
+    assert login_ok.json()["authenticated"] is True

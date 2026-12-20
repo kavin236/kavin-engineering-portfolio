@@ -12,11 +12,12 @@ class LoginRequest(BaseModel):
 
 
 class RecoveryRequest(BaseModel):
-    username: str = Field(..., min_length=1, max_length=100)
+    username: str = Field(default="", max_length=100)
+    email: str = Field(default="", max_length=200)
 
 
 class RecoveryConfirmRequest(BaseModel):
-    token: str = Field(..., min_length=16, max_length=256)
+    token: str = Field(..., min_length=6, max_length=256)
     new_password: str = Field(..., min_length=8, max_length=256)
 
 

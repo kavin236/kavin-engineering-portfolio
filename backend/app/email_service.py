@@ -128,13 +128,15 @@ def send_recovery_email(conn: sqlite3.Connection, recovery_token: str) -> dict:
     if _count_recent_alerts(conn, hours=1) >= settings.max_alerts_per_hour + 2:
         return {"sent": False, "reason": "Email rate limit reached."}
 
-    subject = "Administrator Recovery – Kavin M Engineering Portfolio"
+    subject = "Password Reset Code – Kavin M Engineering Portfolio"
     body_text = (
         "Portfolio Name: Kavin M Engineering Portfolio\n"
-        "Action: Administrator Password Recovery Requested\n\n"
-        f"One-Time Recovery Token (valid for 15 minutes):\n{recovery_token}\n\n"
+        "Action: Administrator Password Reset Requested\n\n"
+        "One-Time Recovery Token / Verification Code (valid for 15 minutes):\n"
+        f"{recovery_token}\n\n"
         f"Admin Portal URL: {settings.frontend_admin_url}\n"
-        "If you did not request this recovery token, please ignore this email.\n"
+        "Enter or upload this code in the Admin Recovery form to reset your password.\n"
+        "If you did not request this recovery code, please ignore this email.\n"
     )
     status, info = _dispatch_email(settings.alert_email, subject, body_text)
     conn.execute(

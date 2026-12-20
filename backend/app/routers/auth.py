@@ -47,12 +47,17 @@ def _enforce_min_delay(start_perf: float, min_ms: int) -> None:
 @router.get("/status")
 def auth_status() -> dict:
     """Return server-side lockout status and whether admin credentials are configured."""
+    settings = get_settings()
     with get_db() as conn:
         status_data = get_lockout_status(conn)
         cred = conn.execute(
             "SELECT username, password_hash FROM admin_credentials WHERE id = 1"
         ).fetchone()
     status_data["configured"] = bool(cred and cred["password_hash"])
+    status_data["email_configured"] = bool(
+        settings.resend_api_key
+        or (settings.smtp_host and settings.smtp_user and settings.smtp_pass)
+    )
     return status_data
 
 
@@ -227,17 +232,23 @@ def admin_logout(request: Request, response: Response) -> dict:
 
 @router.post("/recovery-request")
 def request_admin_recovery(payload: RecoveryRequest, request: Request) -> dict:
-    """Issue a one-time recovery token exclusively to the verified admin email."""
+    """Issue a one-time 6-digit verification code exclusively to the registered admin email."""
+    settings = get_settings()
     ip_address = extract_client_ip(request)
     user_agent = extract_user_agent(request)
     rate_error: str | None = None
+    email_configured = bool(
+        settings.resend_api_key
+        or (settings.smtp_host and settings.smtp_user and settings.smtp_pass)
+    )
+    delivery_status: str | None = None
 
     with get_db() as conn:
         allowed, retry_after = check_and_record_ip_rate_limit(
             conn,
             ip_address,
             "auth_recovery",
-            max_requests=2,
+            max_requests=3,
             window_seconds=600,
         )
         if not allowed:
@@ -246,24 +257,41 @@ def request_admin_recovery(payload: RecoveryRequest, request: Request) -> dict:
             cred = conn.execute(
                 "SELECT username FROM admin_credentials WHERE id = 1"
             ).fetchone()
-            if cred and hmac.compare_digest(
-                payload.username.strip().casefold(),
-                str(cred["username"]).strip().casefold(),
-            ):
-                raw_token = secrets.token_urlsafe(32)
+            entered_email = payload.email.strip().casefold()
+            entered_username = payload.username.strip().casefold()
+
+            email_matches = bool(
+                entered_email
+                and settings.alert_email
+                and hmac.compare_digest(
+                    entered_email, settings.alert_email.strip().casefold()
+                )
+            )
+            username_matches = bool(
+                entered_username
+                and cred
+                and hmac.compare_digest(
+                    entered_username, str(cred["username"]).strip().casefold()
+                )
+            )
+
+            if email_matches or username_matches:
+                raw_code = f"{secrets.randbelow(1_000_000):06d}"
                 expires_at = (utc_now() + timedelta(minutes=15)).isoformat()
+                conn.execute("UPDATE recovery_tokens SET used = 1 WHERE used = 0")
                 conn.execute(
                     """
                     INSERT INTO recovery_tokens (token_hash, expires_at, used, created_at)
                     VALUES (?, ?, 0, ?)
                     """,
-                    (hash_token(raw_token), expires_at, utc_now_iso()),
+                    (hash_token(raw_code), expires_at, utc_now_iso()),
                 )
-                send_recovery_email(conn, raw_token)
+                email_res = send_recovery_email(conn, raw_code)
+                delivery_status = email_res.get("delivery_status")
                 log_security_event(
                     conn,
                     event_type="RECOVERY_REQUESTED",
-                    details="Administrator recovery token issued to alert email",
+                    details="Administrator 6-digit recovery code issued to registered email",
                     ip_address=mask_ip(ip_address),
                     user_agent=user_agent,
                 )
@@ -271,8 +299,17 @@ def request_admin_recovery(payload: RecoveryRequest, request: Request) -> dict:
     if rate_error:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=rate_error)
 
+    if not email_configured:
+        return {
+            "email_configured": False,
+            "email_delivered": False,
+            "message": "Recovery instructions generated on the server, but external SMTP / Resend email delivery is not configured on the backend yet.",
+        }
+
     return {
-        "message": "If the administrator username matches, recovery instructions have been dispatched to the registered security email."
+        "email_configured": True,
+        "email_delivered": delivery_status in ("sent_resend", "sent_smtp"),
+        "message": "If the registered email or username matches, recovery instructions and a 6-digit verification code have been sent to your email.",
     }
 
 
