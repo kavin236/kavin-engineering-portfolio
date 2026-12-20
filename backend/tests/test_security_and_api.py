@@ -56,13 +56,31 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
         and p["demo_url"] == "https://kavin236.github.io/library-website/"
         for p in data["projects"]
     )
+    assert any(
+        p["slug"] == "forestguard-ai"
+        and p["demo_url"] == "https://kavin236.github.io/forest-guard-ai/"
+        and p["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+        for p in data["projects"]
+    )
     assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
     assert len(data["certificates"]) == 9
     assert any("Certificate of Participation" in c["title"] and c["website_url"] for c in data["certificates"])
+    assert any(
+        "KIT International Hackathon 5.0" in c["title"]
+        and c["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
+        and c["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+        for c in data["certificates"]
+    )
     assert len(data["skills"]) == 12
     assert len(data["activities"]) == 11
     assert len(data["achievements"]) == 5
     assert any(a["website_url"] == "https://cap-hostel-attendance-production.up.railway.app" for a in data["achievements"])
+    assert any(
+        "KIT International Hackathon 5.0" in a["title"]
+        and a["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
+        and a["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+        for a in data["achievements"]
+    )
     assert data["profile"]["has_resume"] is False
     assert client.get("/api/resume").status_code == 404
 
@@ -533,3 +551,57 @@ def test_resend_provider_delivery_and_gmail_sender_fallback(isolated_env, monkey
     assert res.json()["email_delivered"] is True
     assert captured["json"]["from"] == "Portfolio Security <onboarding@resend.dev>"
     assert captured["json"]["to"] == ["kavin236k@gmail.com"]
+
+
+def test_seed_backfills_forestguard_links_on_existing_db(isolated_env):
+    from app.seed import seed_initial_data
+
+    client, _, _ = isolated_env
+    with get_db() as conn:
+        conn.execute(
+            """
+            UPDATE projects
+            SET demo_url = '', repo_url = 'https://github.com/kavin236/FOREST-GUARD-AI'
+            WHERE slug = 'forestguard-ai'
+            """
+        )
+        conn.execute(
+            """
+            UPDATE certificates
+            SET website_url = '', repo_url = ''
+            WHERE title = 'KIT International Hackathon 5.0 – Round 1 Participation'
+            """
+        )
+        conn.execute(
+            """
+            UPDATE achievements
+            SET website_url = '', repo_url = ''
+            WHERE title = 'KIT International Hackathon 5.0 – Round 1 Participant'
+            """
+        )
+        conn.execute(
+            """
+            UPDATE projects
+            SET demo_url = 'https://custom.example.com/override'
+            WHERE slug = 'smart-library-management-system'
+            """
+        )
+
+    seed_initial_data()
+
+    data = client.get("/api/portfolio").json()
+    fg_project = next(p for p in data["projects"] if p["slug"] == "forestguard-ai")
+    assert fg_project["demo_url"] == "https://kavin236.github.io/forest-guard-ai/"
+    assert fg_project["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+
+    lib_project = next(p for p in data["projects"] if p["slug"] == "smart-library-management-system")
+    assert lib_project["demo_url"] == "https://custom.example.com/override"
+
+    kit_cert = next(c for c in data["certificates"] if "KIT International Hackathon 5.0" in c["title"])
+    assert kit_cert["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
+    assert kit_cert["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+
+    kit_ach = next(a for a in data["achievements"] if "KIT International Hackathon 5.0" in a["title"])
+    assert kit_ach["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
+    assert kit_ach["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+

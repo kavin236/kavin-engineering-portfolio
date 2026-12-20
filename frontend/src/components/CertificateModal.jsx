@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Award, Calendar, Download, ExternalLink, FileText, Linkedin, ShieldCheck, X } from "lucide-react";
 import { resolveMediaUrl } from "../api/client";
+import { getWebsiteLabel } from "../utils/websiteLabels";
 import { ShieldEmblem } from "./ShieldEmblem";
 
 function isPdfUrl(url) {
@@ -165,7 +166,7 @@ export function CertificateModal({ certificate, onClose }) {
                 rel="noopener noreferrer"
                 className="btn btn-primary btn-sm"
               >
-                Open Attendance Website
+                {getWebsiteLabel(certificate.website_url, { openPrefix: true })}
                 <ExternalLink size={13} />
               </a>
             )}

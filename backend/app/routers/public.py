@@ -39,10 +39,10 @@ VERIFIED_GITHUB_FALLBACK = [
     },
     {
         "id": 1474429885,
-        "name": "FOREST-GUARD-AI",
-        "full_name": "kavin236/FOREST-GUARD-AI",
+        "name": "forest-guard-ai",
+        "full_name": "kavin236/forest-guard-ai",
         "description": "AI-powered forest monitoring, wildfire early warning, resilient communication, and biodiversity intelligence.",
-        "html_url": "https://github.com/kavin236/FOREST-GUARD-AI",
+        "html_url": "https://github.com/kavin236/forest-guard-ai",
         "language": "JavaScript",
         "has_pages": True,
         "updated_at": "2026-12-12T13:00:32Z",

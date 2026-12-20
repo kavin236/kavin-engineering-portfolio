@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Award, Calendar, ExternalLink, Eye, FileText } from "lucide-react";
 import { resolveMediaUrl } from "../api/client";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+import { getWebsiteLabel } from "../utils/websiteLabels";
 import { CertificateModal } from "./CertificateModal";
 
 const CERT_CATEGORIES = [
@@ -148,7 +149,7 @@ export function CertificatesSection({ certificates, achievements }) {
                       rel="noopener noreferrer"
                       className="btn btn-primary btn-sm"
                     >
-                      Attendance Website
+                      {getWebsiteLabel(cert.website_url)}
                       <ExternalLink size={12} />
                     </a>
                   )}
@@ -224,7 +225,7 @@ export function CertificatesSection({ certificates, achievements }) {
                           rel="noopener noreferrer"
                           className="btn btn-primary btn-sm"
                         >
-                          Open Attendance Website
+                          {getWebsiteLabel(ach.website_url, { openPrefix: true })}
                           <ExternalLink size={13} />
                         </a>
                       )}

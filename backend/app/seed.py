@@ -184,8 +184,8 @@ DEFAULT_PROJECTS = [
         "technologies": ["Environmental Telemetry", "Wildfire Early Warning", "Resilient Comms", "HTML/Web Prototype"],
         "context_note": "KIT International Hackathon 5.0 – Concept & Web Prototype",
         "image_url": "/images/forestguard-ai.jpg",
-        "repo_url": "https://github.com/kavin236/FOREST-GUARD-AI",
-        "demo_url": "",
+        "repo_url": "https://github.com/kavin236/forest-guard-ai",
+        "demo_url": "https://kavin236.github.io/forest-guard-ai/",
         "is_concept": 1,
         "display_order": 6,
     },
@@ -344,6 +344,8 @@ DEFAULT_CERTIFICATES = [
         "category": "Hackathons & Competitions",
         "issued_date": "",
         "linkedin_post_url": "",
+        "website_url": "https://kavin236.github.io/forest-guard-ai/",
+        "repo_url": "https://github.com/kavin236/forest-guard-ai",
         "description": "Participated in Round 1 of KIT International Hackathon 5.0, contributing to the ForestGuard AI environmental monitoring concept.",
         "image_url": "/certificates/kit-hackathon-round1.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
@@ -497,6 +499,8 @@ DEFAULT_ACHIEVEMENTS = [
         "category": "Hackathon",
         "summary": "Presented the ForestGuard AI wildfire warning and environmental monitoring concept in Round 1.",
         "context": "KIT International Hackathon 5.0",
+        "website_url": "https://kavin236.github.io/forest-guard-ai/",
+        "repo_url": "https://github.com/kavin236/forest-guard-ai",
         "display_order": 3,
     },
     {
@@ -514,6 +518,67 @@ DEFAULT_ACHIEVEMENTS = [
         "display_order": 5,
     },
 ]
+
+
+LEGACY_PROJECT_REPOS = {
+    "smart-library-management-system": "https://github.com/kavin236/smart-library-management-system",
+    "forestguard-ai": "https://github.com/kavin236/FOREST-GUARD-AI",
+}
+ALLOWED_LINK_BACKFILL_TABLES = {
+    ("projects", "slug", "demo_url"),
+    ("certificates", "title", "website_url"),
+    ("achievements", "title", "website_url"),
+}
+
+
+def _backfill_external_links(
+    conn,
+    table: str,
+    match_column: str,
+    primary_url_column: str,
+    items: list[dict],
+    source_primary_key: str,
+    now: str,
+    legacy_repo_urls: dict[str, str] | None = None,
+    has_updated_at: bool = True,
+) -> None:
+    """Backfill empty external links or superseded default repo URLs in existing seeded rows."""
+    if (table, match_column, primary_url_column) not in ALLOWED_LINK_BACKFILL_TABLES:
+        raise ValueError(f"Unsupported backfill target: {table}.{match_column}")
+
+    for item in items:
+        key_val = item[match_column]
+        desired_primary = item.get(source_primary_key, "")
+        desired_repo = item.get("repo_url", "")
+        if not desired_primary and not desired_repo:
+            continue
+
+        row = conn.execute(
+            f"SELECT id, {primary_url_column}, repo_url FROM {table} WHERE {match_column} = ?",
+            (key_val,),
+        ).fetchone()
+        if not row:
+            continue
+
+        assignments: list[str] = []
+        params: list = []
+        if desired_primary and not row[primary_url_column]:
+            assignments.append(f"{primary_url_column} = ?")
+            params.append(desired_primary)
+
+        legacy_repo = (legacy_repo_urls or {}).get(key_val)
+        if desired_repo and (not row["repo_url"] or (legacy_repo and row["repo_url"] == legacy_repo)):
+            assignments.append("repo_url = ?")
+            params.append(desired_repo)
+
+        if not assignments:
+            continue
+
+        if has_updated_at:
+            assignments.append("updated_at = ?")
+            params.append(now)
+        params.append(row["id"])
+        conn.execute(f"UPDATE {table} SET {', '.join(assignments)} WHERE id = ?", params)
 
 
 def seed_initial_data() -> None:
@@ -624,20 +689,18 @@ def seed_initial_data() -> None:
                         now,
                     ),
                 )
-            else:
-                if item["demo_url"] and not existing["demo_url"]:
-                    conn.execute(
-                        "UPDATE projects SET demo_url = ?, updated_at = ? WHERE id = ?",
-                        (item["demo_url"], now, existing["id"]),
-                    )
-                if (
-                    item["slug"] == "smart-library-management-system"
-                    and existing["repo_url"] == "https://github.com/kavin236/smart-library-management-system"
-                ):
-                    conn.execute(
-                        "UPDATE projects SET repo_url = ?, updated_at = ? WHERE id = ?",
-                        (item["repo_url"], now, existing["id"]),
-                    )
+
+        _backfill_external_links(
+            conn,
+            "projects",
+            "slug",
+            "demo_url",
+            DEFAULT_PROJECTS,
+            "demo_url",
+            now,
+            legacy_repo_urls=LEGACY_PROJECT_REPOS,
+            has_updated_at=True,
+        )
 
         # Certificates
         if conn.execute("SELECT COUNT(*) FROM certificates").fetchone()[0] == 0:
@@ -684,6 +747,16 @@ def seed_initial_data() -> None:
                     """,
                     (new_cat, title),
                 )
+            _backfill_external_links(
+                conn,
+                "certificates",
+                "title",
+                "website_url",
+                DEFAULT_CERTIFICATES,
+                "website_url",
+                now,
+                has_updated_at=True,
+            )
 
         # Skills
         if conn.execute("SELECT COUNT(*) FROM skills").fetchone()[0] == 0:
@@ -738,6 +811,17 @@ def seed_initial_data() -> None:
                         ach["display_order"],
                     ),
                 )
+        else:
+            _backfill_external_links(
+                conn,
+                "achievements",
+                "title",
+                "website_url",
+                DEFAULT_ACHIEVEMENTS,
+                "website_url",
+                now,
+                has_updated_at=False,
+            )
 
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)
     Path(settings.uploads_dir / "images").mkdir(parents=True, exist_ok=True)
