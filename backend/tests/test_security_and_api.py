@@ -51,7 +51,11 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
     assert data["profile"]["name"] == "Kavin M"
     assert data["profile"]["institution"] == "KPR Institute of Engineering and Technology"
     assert len(data["projects"]) == 8
-    assert any(p["slug"] == "smart-library-management-system" for p in data["projects"])
+    assert any(
+        p["slug"] == "smart-library-management-system"
+        and p["demo_url"] == "https://kavin236.github.io/library-website/"
+        for p in data["projects"]
+    )
     assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
     assert len(data["certificates"]) == 9
     assert any("Certificate of Participation" in c["title"] and c["website_url"] for c in data["certificates"])

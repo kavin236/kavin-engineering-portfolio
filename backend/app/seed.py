@@ -242,8 +242,8 @@ DEFAULT_PROJECTS = [
         ],
         "context_note": "Full-Stack Software Engineering Project – Discovery, Inventory & Circulation",
         "image_url": "/images/smart-library.png",
-        "repo_url": "https://github.com/kavin236/smart-library-management-system",
-        "demo_url": "",
+        "repo_url": "https://github.com/kavin236/library-website",
+        "demo_url": "https://kavin236.github.io/library-website/",
         "is_concept": 0,
         "display_order": 8,
     },
@@ -593,7 +593,11 @@ def seed_initial_data() -> None:
 
         # Projects
         for item in DEFAULT_PROJECTS:
-            if not conn.execute("SELECT 1 FROM projects WHERE slug = ?", (item["slug"],)).fetchone():
+            existing = conn.execute(
+                "SELECT id, repo_url, demo_url FROM projects WHERE slug = ?",
+                (item["slug"],),
+            ).fetchone()
+            if not existing:
                 conn.execute(
                     """
                     INSERT INTO projects (
@@ -620,6 +624,20 @@ def seed_initial_data() -> None:
                         now,
                     ),
                 )
+            else:
+                if item["demo_url"] and not existing["demo_url"]:
+                    conn.execute(
+                        "UPDATE projects SET demo_url = ?, updated_at = ? WHERE id = ?",
+                        (item["demo_url"], now, existing["id"]),
+                    )
+                if (
+                    item["slug"] == "smart-library-management-system"
+                    and existing["repo_url"] == "https://github.com/kavin236/smart-library-management-system"
+                ):
+                    conn.execute(
+                        "UPDATE projects SET repo_url = ?, updated_at = ? WHERE id = ?",
+                        (item["repo_url"], now, existing["id"]),
+                    )
 
         # Certificates
         if conn.execute("SELECT COUNT(*) FROM certificates").fetchone()[0] == 0:
