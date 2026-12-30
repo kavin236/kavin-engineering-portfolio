@@ -362,6 +362,50 @@ DEFAULT_CERTIFICATES = [
         "verified_note": "Verified certificate uploaded in JPG format.",
         "display_order": 9,
     },
+    {
+        "title": "Data Fundamentals",
+        "issuer": "IBM SkillsBuild",
+        "category": "Programming & Technology",
+        "issued_date": "29 November 2026",
+        "linkedin_post_url": "",
+        "website_url": "https://www.credly.com/badges/080736c6-863a-4152-ac00-53130bc967f6",
+        "description": (
+            "Course completion certificate issued by IBM SkillsBuild for satisfying the requirements "
+            "of Data Fundamentals, verified via Credly digital badge."
+        ),
+        "image_url": "/certificates/ibm-data-fundamentals.jpg",
+        "verified_note": "Verified IBM SkillsBuild course completion certificate (Credly Badge ID: 080736c6-863a-4152-ac00-53130bc967f6).",
+        "display_order": 10,
+    },
+    {
+        "title": "AI|E Workshop (Webinar)",
+        "issuer": "EC-Council",
+        "category": "Webinars",
+        "issued_date": "28 November 2026",
+        "linkedin_post_url": "",
+        "description": (
+            "Certificate of Participation awarded by EC-Council for attending the webinar session on "
+            "AI|E Workshop presented by Vinay Gupta (Event Code: ECC-AI-2826)."
+        ),
+        "image_url": "/certificates/ec-council-aie-workshop-webinar.jpg",
+        "verified_note": "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-2826, Date: 28-11-2026) converted to JPG.",
+        "display_order": 11,
+    },
+    {
+        "title": "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)",
+        "issuer": "EC-Council",
+        "category": "Webinars",
+        "issued_date": "18 November 2026",
+        "linkedin_post_url": "",
+        "description": (
+            "Certificate of Participation awarded by EC-Council for attending the webinar session on "
+            "Anatomy of an AI Agent Hijack: breaking multi-agent workflows, presented by Binay Roy & Maria Mehwish "
+            "(Event Code: ECC-AI-1826)."
+        ),
+        "image_url": "/certificates/ec-council-ai-agent-hijack-webinar.jpg",
+        "verified_note": "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-1826, Date: 18-11-2026) converted to JPG.",
+        "display_order": 12,
+    },
 ]
 
 DEFAULT_SKILLS = [
@@ -471,6 +515,30 @@ DEFAULT_ACTIVITIES = [
         "date_label": "04–05 Dec 2026",
         "display_order": 11,
     },
+    {
+        "title": "IBM SkillsBuild – Data Fundamentals Certification",
+        "topic_type": "Certification",
+        "summary": "Completed IBM SkillsBuild's Data Fundamentals course and earned the Credly-verified digital credential.",
+        "linkedin_post_url": "",
+        "date_label": "29 Nov 2026",
+        "display_order": 12,
+    },
+    {
+        "title": "EC-Council Webinar: AI|E Workshop",
+        "topic_type": "Webinar",
+        "summary": "Attended EC-Council's webinar session on AI|E Workshop presented by Vinay Gupta (Event Code: ECC-AI-2826).",
+        "linkedin_post_url": "",
+        "date_label": "28 Nov 2026",
+        "display_order": 13,
+    },
+    {
+        "title": "EC-Council Webinar: Anatomy of an AI Agent Hijack",
+        "topic_type": "Webinar",
+        "summary": "Attended EC-Council's webinar session on Anatomy of an AI Agent Hijack: breaking multi-agent workflows by Binay Roy & Maria Mehwish (Event Code: ECC-AI-1826).",
+        "linkedin_post_url": "",
+        "date_label": "18 Nov 2026",
+        "display_order": 14,
+    },
 ]
 
 DEFAULT_ACHIEVEMENTS = [
@@ -529,6 +597,59 @@ ALLOWED_LINK_BACKFILL_TABLES = {
     ("certificates", "title", "website_url"),
     ("achievements", "title", "website_url"),
 }
+SEED_MIGRATION_2026_12_30 = "2026_12_30_ibm_eccouncil_certs"
+BACKFILL_CERT_TITLES_2026_12_30 = {
+    "Data Fundamentals",
+    "AI|E Workshop (Webinar)",
+    "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)",
+}
+BACKFILL_ACTIVITY_TITLES_2026_12_30 = {
+    "IBM SkillsBuild – Data Fundamentals Certification",
+    "EC-Council Webinar: AI|E Workshop",
+    "EC-Council Webinar: Anatomy of an AI Agent Hijack",
+}
+
+
+def _insert_certificate(conn, cert: dict, now: str) -> None:
+    conn.execute(
+        """
+        INSERT INTO certificates (
+            title, issuer, category, issued_date, linkedin_post_url,
+            website_url, repo_url, description, image_url, verified_note, display_order, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            cert["title"],
+            cert["issuer"],
+            cert["category"],
+            cert["issued_date"],
+            cert["linkedin_post_url"],
+            cert.get("website_url", ""),
+            cert.get("repo_url", ""),
+            cert["description"],
+            cert["image_url"],
+            cert["verified_note"],
+            cert["display_order"],
+            now,
+        ),
+    )
+
+
+def _insert_activity(conn, act: dict) -> None:
+    conn.execute(
+        """
+        INSERT INTO activities (title, topic_type, summary, linkedin_post_url, date_label, display_order)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (
+            act["title"],
+            act["topic_type"],
+            act["summary"],
+            act["linkedin_post_url"],
+            act["date_label"],
+            act["display_order"],
+        ),
+    )
 
 
 def _backfill_external_links(
@@ -702,31 +823,17 @@ def seed_initial_data() -> None:
             has_updated_at=True,
         )
 
+        migration_applied = bool(
+            conn.execute(
+                "SELECT 1 FROM seed_migrations WHERE migration_key = ?",
+                (SEED_MIGRATION_2026_12_30,),
+            ).fetchone()
+        )
+
         # Certificates
         if conn.execute("SELECT COUNT(*) FROM certificates").fetchone()[0] == 0:
             for cert in DEFAULT_CERTIFICATES:
-                conn.execute(
-                    """
-                    INSERT INTO certificates (
-                        title, issuer, category, issued_date, linkedin_post_url,
-                        website_url, repo_url, description, image_url, verified_note, display_order, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        cert["title"],
-                        cert["issuer"],
-                        cert["category"],
-                        cert["issued_date"],
-                        cert["linkedin_post_url"],
-                        cert.get("website_url", ""),
-                        cert.get("repo_url", ""),
-                        cert["description"],
-                        cert["image_url"],
-                        cert["verified_note"],
-                        cert["display_order"],
-                        now,
-                    ),
-                )
+                _insert_certificate(conn, cert, now)
         else:
             # Align initial default certificate categories to the 5 Master Project categories
             category_map = {
@@ -747,6 +854,15 @@ def seed_initial_data() -> None:
                     """,
                     (new_cat, title),
                 )
+            if not migration_applied:
+                for cert in DEFAULT_CERTIFICATES:
+                    if cert["title"] not in BACKFILL_CERT_TITLES_2026_12_30:
+                        continue
+                    exists = conn.execute(
+                        "SELECT 1 FROM certificates WHERE title = ?", (cert["title"],)
+                    ).fetchone()
+                    if not exists:
+                        _insert_certificate(conn, cert, now)
             _backfill_external_links(
                 conn,
                 "certificates",
@@ -778,20 +894,22 @@ def seed_initial_data() -> None:
         # Activities
         if conn.execute("SELECT COUNT(*) FROM activities").fetchone()[0] == 0:
             for act in DEFAULT_ACTIVITIES:
-                conn.execute(
-                    """
-                    INSERT INTO activities (title, topic_type, summary, linkedin_post_url, date_label, display_order)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        act["title"],
-                        act["topic_type"],
-                        act["summary"],
-                        act["linkedin_post_url"],
-                        act["date_label"],
-                        act["display_order"],
-                    ),
-                )
+                _insert_activity(conn, act)
+        elif not migration_applied:
+            for act in DEFAULT_ACTIVITIES:
+                if act["title"] not in BACKFILL_ACTIVITY_TITLES_2026_12_30:
+                    continue
+                exists = conn.execute(
+                    "SELECT 1 FROM activities WHERE title = ?", (act["title"],)
+                ).fetchone()
+                if not exists:
+                    _insert_activity(conn, act)
+
+        if not migration_applied:
+            conn.execute(
+                "INSERT OR IGNORE INTO seed_migrations (migration_key, applied_at) VALUES (?, ?)",
+                (SEED_MIGRATION_2026_12_30, now),
+            )
 
         # Achievements
         if conn.execute("SELECT COUNT(*) FROM achievements").fetchone()[0] == 0:

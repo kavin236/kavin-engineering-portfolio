@@ -11,6 +11,7 @@ const CERT_CATEGORIES = [
   "Cybersecurity & IoT",
   "Engineering & Electronics",
   "Hackathons & Competitions",
+  "Webinars",
   "Workshops & Other Achievements",
 ];
 
@@ -40,7 +41,7 @@ export function CertificatesSection({ certificates, achievements }) {
           <span className="section-eyebrow">Certifications &amp; Achievements</span>
           <h2 className="section-title">Verified Certifications &amp; Technical Events</h2>
           <p className="section-subtitle">
-            Continuous skill development across programming, cybersecurity, IoT, safety workshops, hackathons, and project expos. Original certificate files uploaded through the Admin Dashboard appear automatically here.
+            Continuous skill development across programming, data fundamentals, cybersecurity, IoT, AI webinars, safety workshops, hackathons, and project expos. Original certificate files uploaded through the Admin Dashboard appear automatically here.
           </p>
         </div>
 

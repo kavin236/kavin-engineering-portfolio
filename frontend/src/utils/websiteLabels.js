@@ -3,6 +3,7 @@ const WEBSITE_LABELS = [
   ["cap-hostel", "Attendance Website"],
   ["hostel-attendance", "Attendance Website"],
   ["library-website", "Library Website"],
+  ["credly.com", "Credly Badge"],
 ];
 
 /** Return a contextual button label for an external project or hackathon website link. */

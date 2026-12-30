@@ -73,6 +73,8 @@ export function AdminDashboard({
     category: "Programming & Technology",
     issued_date: "",
     linkedin_post_url: "",
+    website_url: "",
+    repo_url: "",
     description: "",
     image_url: "",
     verified_note: "",
@@ -216,6 +218,8 @@ export function AdminDashboard({
             category: activeTarget.category || "Programming & Technology",
             issued_date: activeTarget.issued_date || "",
             linkedin_post_url: activeTarget.linkedin_post_url || "",
+            website_url: activeTarget.website_url || "",
+            repo_url: activeTarget.repo_url || "",
             description: activeTarget.description || "",
             image_url: nextUrl,
             verified_note: activeTarget.verified_note || "",
@@ -320,6 +324,8 @@ export function AdminDashboard({
       category: certForm.category,
       issued_date: certForm.issued_date || "",
       linkedin_post_url: certForm.linkedin_post_url || "",
+      website_url: certForm.website_url || "",
+      repo_url: certForm.repo_url || "",
       description: certForm.description,
       image_url: certForm.image_url,
       verified_note: certForm.verified_note,
@@ -714,6 +720,7 @@ export function AdminDashboard({
                     <option value="Cybersecurity & IoT" />
                     <option value="Engineering & Electronics" />
                     <option value="Hackathons & Competitions" />
+                    <option value="Webinars" />
                     <option value="Workshops & Other Achievements" />
                   </datalist>
                 </div>
@@ -967,6 +974,7 @@ export function AdminDashboard({
                     <select className="form-select" value={actForm.topic_type} onChange={(e) => setActForm({ ...actForm, topic_type: e.target.value })}>
                       <option>Maker Space</option>
                       <option>Certification</option>
+                      <option>Webinar</option>
                       <option>Hackathon</option>
                       <option>Project Expo</option>
                     </select>

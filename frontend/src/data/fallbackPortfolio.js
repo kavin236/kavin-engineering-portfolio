@@ -372,6 +372,43 @@ export const FALLBACK_PORTFOLIO = {
       image_url: "/certificates/waste-to-health-expo.jpg",
       verified_note: "Verified certificate uploaded in JPG format.",
     },
+    {
+      id: 10,
+      title: "Data Fundamentals",
+      issuer: "IBM SkillsBuild",
+      category: "Programming & Technology",
+      issued_date: "29 November 2026",
+      linkedin_post_url: "",
+      website_url: "https://www.credly.com/badges/080736c6-863a-4152-ac00-53130bc967f6",
+      description:
+        "Course completion certificate issued by IBM SkillsBuild for satisfying the requirements of Data Fundamentals, verified via Credly digital badge.",
+      image_url: "/certificates/ibm-data-fundamentals.jpg",
+      verified_note: "Verified IBM SkillsBuild course completion certificate (Credly Badge ID: 080736c6-863a-4152-ac00-53130bc967f6).",
+    },
+    {
+      id: 11,
+      title: "AI|E Workshop (Webinar)",
+      issuer: "EC-Council",
+      category: "Webinars",
+      issued_date: "28 November 2026",
+      linkedin_post_url: "",
+      description:
+        "Certificate of Participation awarded by EC-Council for attending the webinar session on AI|E Workshop presented by Vinay Gupta (Event Code: ECC-AI-2826).",
+      image_url: "/certificates/ec-council-aie-workshop-webinar.jpg",
+      verified_note: "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-2826, Date: 28-11-2026) converted to JPG.",
+    },
+    {
+      id: 12,
+      title: "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)",
+      issuer: "EC-Council",
+      category: "Webinars",
+      issued_date: "18 November 2026",
+      linkedin_post_url: "",
+      description:
+        "Certificate of Participation awarded by EC-Council for attending the webinar session on Anatomy of an AI Agent Hijack: breaking multi-agent workflows, presented by Binay Roy & Maria Mehwish (Event Code: ECC-AI-1826).",
+      image_url: "/certificates/ec-council-ai-agent-hijack-webinar.jpg",
+      verified_note: "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-1826, Date: 18-11-2026) converted to JPG.",
+    },
   ],
   skills: [
     { id: 1, name: "Basic Electronics", category: "Electronics", level: "Foundational", notes: "Voltage, current, Ohm's law, series/parallel circuits" },
@@ -399,6 +436,9 @@ export const FALLBACK_PORTFOLIO = {
     { id: 9, title: "KIT International Hackathon 5.0 Participation", topic_type: "Hackathon", summary: "Participated in Round 1 of KIT International Hackathon 5.0 presenting the ForestGuard AI concept.", linkedin_post_url: "", date_label: "Hackathon" },
     { id: 10, title: "Waste to Health Project Expo", topic_type: "Project Expo", summary: "Participated in the Waste to Health Project Expo, sharing engineering perspectives on sustainable health solutions.", linkedin_post_url: "", date_label: "Project Expo" },
     { id: 11, title: "Fusion 2026 – 24-Hour Hardware Hackathon (2nd Prize / Runner)", topic_type: "Hackathon", summary: "Won Second Prize (Runner) at KPRIET's Fusion 2026 24-Hour Hardware Hackathon with Team The Outlaws for building CAP – Smart Hostel Attendance Management System (Flask, OpenCV YuNet/SFace, SQLite, ESP32-WROOM-32, and live web dashboard).", linkedin_post_url: "", date_label: "04–05 Dec 2026" },
+    { id: 12, title: "IBM SkillsBuild – Data Fundamentals Certification", topic_type: "Certification", summary: "Completed IBM SkillsBuild's Data Fundamentals course and earned the Credly-verified digital credential.", linkedin_post_url: "", date_label: "29 Nov 2026" },
+    { id: 13, title: "EC-Council Webinar: AI|E Workshop", topic_type: "Webinar", summary: "Attended EC-Council's webinar session on AI|E Workshop presented by Vinay Gupta (Event Code: ECC-AI-2826).", linkedin_post_url: "", date_label: "28 Nov 2026" },
+    { id: 14, title: "EC-Council Webinar: Anatomy of an AI Agent Hijack", topic_type: "Webinar", summary: "Attended EC-Council's webinar session on Anatomy of an AI Agent Hijack: breaking multi-agent workflows by Binay Roy & Maria Mehwish (Event Code: ECC-AI-1826).", linkedin_post_url: "", date_label: "18 Nov 2026" },
   ],
   achievements: [
     {

@@ -153,6 +153,11 @@ CREATE TABLE IF NOT EXISTS revoked_sessions (
     jti TEXT PRIMARY KEY,
     expires_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS seed_migrations (
+    migration_key TEXT PRIMARY KEY,
+    applied_at TEXT NOT NULL
+);
 """
 
 

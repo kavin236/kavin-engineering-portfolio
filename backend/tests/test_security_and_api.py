@@ -63,8 +63,17 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
         for p in data["projects"]
     )
     assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
-    assert len(data["certificates"]) == 9
+    assert len(data["certificates"]) == 12
     assert any("Certificate of Participation" in c["title"] and c["website_url"] for c in data["certificates"])
+    assert any(
+        c["title"] == "Data Fundamentals"
+        and c["issuer"] == "IBM SkillsBuild"
+        and c["category"] == "Programming & Technology"
+        and c["website_url"] == "https://www.credly.com/badges/080736c6-863a-4152-ac00-53130bc967f6"
+        and c["image_url"] == "/certificates/ibm-data-fundamentals.jpg"
+        for c in data["certificates"]
+    )
+    assert sum(1 for c in data["certificates"] if c["category"] == "Webinars" and c["issuer"] == "EC-Council") == 2
     assert any(
         "KIT International Hackathon 5.0" in c["title"]
         and c["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
@@ -72,7 +81,7 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
         for c in data["certificates"]
     )
     assert len(data["skills"]) == 12
-    assert len(data["activities"]) == 11
+    assert len(data["activities"]) == 14
     assert len(data["achievements"]) == 5
     assert any(a["website_url"] == "https://cap-hostel-attendance-production.up.railway.app" for a in data["achievements"])
     assert any(
@@ -604,4 +613,37 @@ def test_seed_backfills_forestguard_links_on_existing_db(isolated_env):
     kit_ach = next(a for a in data["achievements"] if "KIT International Hackathon 5.0" in a["title"])
     assert kit_ach["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
     assert kit_ach["repo_url"] == "https://github.com/kavin236/forest-guard-ai"
+
+
+def test_seed_backfills_new_course_and_webinar_certificates_idempotently(isolated_env):
+    from app.seed import SEED_MIGRATION_2026_12_30, seed_initial_data
+
+    client, _, _ = isolated_env
+    with get_db() as conn:
+        # Simulate an older persistent DB (like production) before the Dec 30 backfill
+        conn.execute("DELETE FROM seed_migrations WHERE migration_key = ?", (SEED_MIGRATION_2026_12_30,))
+        conn.execute("DELETE FROM certificates WHERE title LIKE '%Runner%' OR display_order >= 10")
+        conn.execute("DELETE FROM activities WHERE display_order >= 12")
+
+    seed_initial_data()
+
+    data = client.get("/api/portfolio").json()
+    cert_titles = {c["title"] for c in data["certificates"]}
+    assert "Data Fundamentals" in cert_titles
+    assert "AI|E Workshop (Webinar)" in cert_titles
+    assert "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)" in cert_titles
+    # Must not resurrect previously deleted certificates
+    assert not any("Runner" in t for t in cert_titles)
+
+    act_titles = {a["title"] for a in data["activities"]}
+    assert "IBM SkillsBuild – Data Fundamentals Certification" in act_titles
+    assert "EC-Council Webinar: AI|E Workshop" in act_titles
+    assert "EC-Council Webinar: Anatomy of an AI Agent Hijack" in act_titles
+
+    # Subsequent restarts must stay idempotent even if an admin deletes a backfilled cert later
+    with get_db() as conn:
+        conn.execute("DELETE FROM certificates WHERE title = 'AI|E Workshop (Webinar)'")
+    seed_initial_data()
+    data_after = client.get("/api/portfolio").json()
+    assert not any(c["title"] == "AI|E Workshop (Webinar)" for c in data_after["certificates"])
 
