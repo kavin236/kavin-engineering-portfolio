@@ -18,6 +18,26 @@ router = APIRouter(prefix="/api", tags=["public"])
 # Real baseline fetched directly from https://api.github.com/users/kavin236/repos
 VERIFIED_GITHUB_FALLBACK = [
     {
+        "id": 1500000003,
+        "name": "eco-drip",
+        "full_name": "kavin236/eco-drip",
+        "description": "ECO DRIP - AI-Powered Soil Monitoring Website for WASTE TO WEALTH",
+        "html_url": "https://github.com/kavin236/eco-drip",
+        "language": "JavaScript",
+        "has_pages": False,
+        "updated_at": "2026-12-30T12:00:00Z",
+    },
+    {
+        "id": 1500000002,
+        "name": "cropguard-ai",
+        "full_name": "kavin236/cropguard-ai",
+        "description": "CropGuard AI — Intelligent Agriculture Platform (Team Neural Nexus, SIH PS 26131)",
+        "html_url": "https://github.com/kavin236/cropguard-ai",
+        "language": "Python",
+        "has_pages": False,
+        "updated_at": "2026-12-30T12:00:00Z",
+    },
+    {
         "id": 1500000001,
         "name": "cap-hostel-attendance",
         "full_name": "kavin236/cap-hostel-attendance",

@@ -63,6 +63,13 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
         for p in data["projects"]
     )
     assert any(p["slug"] == "cap-smart-hostel-attendance" for p in data["projects"])
+    assert any(
+        p["slug"] == "cropguard-ai"
+        and p["demo_url"] == "https://cropguard-ai-ngae.onrender.com"
+        and p["repo_url"] == "https://github.com/kavin236/cropguard-ai"
+        and p["is_concept"] is False
+        for p in data["projects"]
+    )
     assert len(data["certificates"]) == 14
     assert any("Certificate of Participation" in c["title"] and c["website_url"] for c in data["certificates"])
     assert any(
@@ -96,8 +103,33 @@ def test_1_public_visitor_reads_portfolio_without_login(isolated_env):
     )
     assert len(data["skills"]) == 12
     assert len(data["activities"]) == 16
-    assert len(data["achievements"]) == 5
+    assert len(data["achievements"]) == 4
+    assert not any("Smart Move" in a["title"] or "Smart Move" in a["context"] for a in data["achievements"])
+    assert any(
+        "CropGuard AI" in c["title"]
+        and c["website_url"] == "https://cropguard-ai-ngae.onrender.com"
+        and c["repo_url"] == "https://github.com/kavin236/cropguard-ai"
+        for c in data["certificates"]
+    )
+    assert any(
+        "ECO DRIP" in c["title"]
+        and c["website_url"] == "https://eco-drip.onrender.com"
+        and c["repo_url"] == "https://github.com/kavin236/eco-drip"
+        for c in data["certificates"]
+    )
     assert any(a["website_url"] == "https://cap-hostel-attendance-production.up.railway.app" for a in data["achievements"])
+    assert any(
+        "Smart India Hackathon" in a["title"]
+        and a["website_url"] == "https://cropguard-ai-ngae.onrender.com"
+        and a["repo_url"] == "https://github.com/kavin236/cropguard-ai"
+        for a in data["achievements"]
+    )
+    assert any(
+        "ECO DRIP" in a["title"]
+        and a["website_url"] == "https://eco-drip.onrender.com"
+        and a["repo_url"] == "https://github.com/kavin236/eco-drip"
+        for a in data["achievements"]
+    )
     assert any(
         "KIT International Hackathon 5.0" in a["title"]
         and a["website_url"] == "https://kavin236.github.io/forest-guard-ai/"
@@ -669,4 +701,51 @@ def test_seed_backfills_new_course_and_webinar_certificates_idempotently(isolate
     seed_initial_data()
     data_after = client.get("/api/portfolio").json()
     assert not any(c["title"] == "Simulink Onramp" for c in data_after["certificates"])
+
+
+def test_seed_migrates_ecodrip_cropguard_and_removes_smart_move_on_existing_db(isolated_env):
+    import json
+    from app.seed import SEED_MIGRATION_ECODRIP_CROPGUARD, seed_initial_data
+
+    client, _, _ = isolated_env
+    with get_db() as conn:
+        conn.execute("DELETE FROM seed_migrations WHERE migration_key = ?", (SEED_MIGRATION_ECODRIP_CROPGUARD,))
+        conn.execute(
+            "UPDATE portfolio_profile SET about_highlights = ? WHERE id = 1",
+            (json.dumps(["Active participant in hackathons including Fusion 2026, Smart India Hackathon (SIH), Smart Move, and KIT International Hackathon 5.0"]),),
+        )
+        conn.execute(
+            "UPDATE projects SET badge = 'Hackathon Concept', demo_url = '', repo_url = '', is_concept = 1, context_note = 'Developed as a concept for Smart Move Hackathon' WHERE slug = 'cropguard-ai'"
+        )
+        conn.execute(
+            "UPDATE certificates SET title = 'Smart India Hackathon (SIH) Participation', website_url = '', repo_url = '' WHERE title LIKE 'Smart India Hackathon%'"
+        )
+        conn.execute(
+            "UPDATE certificates SET title = 'Waste to Health Project Expo Certificate', website_url = '', repo_url = '' WHERE title LIKE 'Waste to Health%'"
+        )
+        conn.execute(
+            "UPDATE achievements SET title = 'Smart India Hackathon (SIH) Participant', website_url = '', repo_url = '' WHERE title LIKE 'Smart India Hackathon%'"
+        )
+        conn.execute(
+            "UPDATE achievements SET title = 'Waste to Health Project Expo Participant', website_url = '', repo_url = '' WHERE title LIKE 'Waste to Health%'"
+        )
+        conn.execute(
+            "INSERT INTO achievements (title, category, summary, context, website_url, repo_url, display_order) VALUES ('Smart Move Hackathon Concept Contributor', 'Hackathon', 'Formulated CropGuard AI concept.', 'Smart Move Hackathon', '', '', 4)"
+        )
+
+    seed_initial_data()
+
+    data = client.get("/api/portfolio").json()
+    assert not any("Smart Move" in h for h in data["profile"]["about_highlights"])
+    assert not any("Smart Move" in a["title"] for a in data["achievements"])
+
+    crop_proj = next(p for p in data["projects"] if p["slug"] == "cropguard-ai")
+    assert crop_proj["demo_url"] == "https://cropguard-ai-ngae.onrender.com"
+    assert crop_proj["repo_url"] == "https://github.com/kavin236/cropguard-ai"
+    assert "Smart Move" not in crop_proj["context_note"]
+
+    sih_ach = next(a for a in data["achievements"] if "Smart India Hackathon" in a["title"])
+    assert sih_ach["website_url"] == "https://cropguard-ai-ngae.onrender.com"
+    eco_ach = next(a for a in data["achievements"] if "ECO DRIP" in a["title"])
+    assert eco_ach["website_url"] == "https://eco-drip.onrender.com"
 

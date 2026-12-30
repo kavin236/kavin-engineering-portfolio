@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Box, ExternalLink, Image as ImageIcon, Layers, Wrench, X } from "lucide-react";
 import { resolveMediaUrl } from "../api/client";
+import { getWebsiteLabel } from "../utils/websiteLabels";
 import { WebGLGuard } from "./three/WebGLGuard";
 
 const ProjectHardware3D = lazy(() =>
@@ -189,7 +190,7 @@ export function ProjectModal({ project, onClose }) {
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm"
                 >
-                  Open Live Website
+                  {getWebsiteLabel(project.demo_url, { openPrefix: true })}
                   <ExternalLink size={14} />
                 </a>
               )}

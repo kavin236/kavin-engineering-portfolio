@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { resolveMediaUrl } from "../api/client";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+import { getWebsiteLabel } from "../utils/websiteLabels";
 import { ProjectModal } from "./ProjectModal";
 
 const CATEGORIES = ["All", "Maker Space Lab", "Hackathon Projects", "Software Projects", "Academic Work"];
@@ -121,7 +122,7 @@ export function ProjectsSection({ projects }) {
                       className="btn btn-outline-blue btn-sm"
                       aria-label={`Open ${project.title} live website`}
                     >
-                      {project.slug === "cap-smart-hostel-attendance" ? "Attendance Website" : "Live Website"}
+                      {getWebsiteLabel(project.demo_url)}
                       <ExternalLink size={13} />
                     </a>
                   )}

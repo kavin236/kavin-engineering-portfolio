@@ -3,6 +3,8 @@ const WEBSITE_LABELS = [
   ["cap-hostel", "Attendance Website"],
   ["hostel-attendance", "Attendance Website"],
   ["library-website", "Library Website"],
+  ["eco-drip", "Eco Drip Website"],
+  ["cropguard-ai", "CropGuard AI Website"],
   ["credly.com", "Credly Badge"],
 ];
 

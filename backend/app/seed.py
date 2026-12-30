@@ -14,7 +14,7 @@ DEFAULT_HIGHLIGHTS = [
     "Second Prize (Runner) winner at Fusion 2026 – 24-Hour Hardware Hackathon (KPRIET & IIC) with CAP Smart Hostel Attendance",
     "Hands-on foundation through Maker Space Lab electrical and electronic builds",
     "Exploring C, C++, Python/Flask, OpenCV, MATLAB, and modern web technologies (HTML, CSS, JavaScript)",
-    "Active participant in hackathons including Fusion 2026, Smart India Hackathon (SIH), Smart Move, and KIT International Hackathon 5.0",
+    "Active participant in hackathons including Fusion 2026, Smart India Hackathon (SIH), and KIT International Hackathon 5.0",
     "Continuous skill growth through verified technical and safety certifications",
 ]
 
@@ -142,25 +142,24 @@ DEFAULT_PROJECTS = [
         "slug": "cropguard-ai",
         "title": "CropGuard AI",
         "category": "Hackathon Projects",
-        "badge": "Hackathon Concept",
-        "summary": "Smart agriculture and crop disease monitoring concept designed to assist farmers with early leaf health assessment and timely agricultural guidance.",
+        "badge": "Smart India Hackathon (SIH)",
+        "summary": "Intelligent agriculture platform built with Team Neural Nexus for Smart India Hackathon (SIH PS 26131) — early detection and management of crop diseases and pest infestations with five-language accessibility.",
         "working_principle": (
-            "Proposed workflow combining field-level image capture of plant leaves with AI-assisted visual pattern screening "
-            "to flag potential crop stress or disease indicators early. The concept pairs accessible mobile/web advisory interfaces "
-            "with contextual recommendations on preventive crop care, supporting decision-making for smallholder agriculture without "
-            "claiming field-deployed clinical accuracy."
+            "Built for Smart India Hackathon (SIH PS 26131) by Team Neural Nexus, combining field-level leaf image screening "
+            "with AI-assisted crop disease and pest diagnostics, five-language accessibility (English, Tamil, Malayalam, Telugu, "
+            "and Hindi), and downloadable PDF advisory reports."
         ),
         "applications": [
-            "Conceptual framework for early visual crop health screening",
-            "AI-assisted agricultural advisory and farmer awareness workflows",
-            "Connecting environmental observations with structured agronomic guidance",
+            "Early visual detection and management of crop diseases and pest infestations",
+            "Multilingual AI-assisted agricultural advisory for farmers across five languages",
+            "Downloadable localized PDF crop health reports and preventive recommendations",
         ],
-        "technologies": ["AI Agriculture Concept", "Image Screening Workflow", "Smart Farming", "UI Prototyping"],
-        "context_note": "Developed as a concept for Smart Move Hackathon",
+        "technologies": ["AI Crop Diagnostics", "Multilingual Web App", "Smart Farming", "PDF Reporting"],
+        "context_note": "Smart India Hackathon (SIH PS 26131) – Team Neural Nexus",
         "image_url": "/images/cropguard-ai.jpg",
-        "repo_url": "",
-        "demo_url": "",
-        "is_concept": 1,
+        "repo_url": "https://github.com/kavin236/cropguard-ai",
+        "demo_url": "https://cropguard-ai-ngae.onrender.com",
+        "is_concept": 0,
         "display_order": 5,
     },
     {
@@ -328,12 +327,14 @@ DEFAULT_CERTIFICATES = [
         "display_order": 6,
     },
     {
-        "title": "Smart India Hackathon (SIH) Participation",
-        "issuer": "Smart India Hackathon (SIH)",
+        "title": "Smart India Hackathon (SIH) Participation – CropGuard AI",
+        "issuer": "Smart India Hackathon (SIH) · KPRIET & IIC",
         "category": "Hackathons & Competitions",
-        "issued_date": "",
+        "issued_date": "10 September 2026",
         "linkedin_post_url": "",
-        "description": "Participated in the Smart India Hackathon initiative, collaborating on structured problem decomposition and engineering ideation.",
+        "website_url": "https://cropguard-ai-ngae.onrender.com",
+        "repo_url": "https://github.com/kavin236/cropguard-ai",
+        "description": "Participated in the Smart India Hackathon 2026 Internal Hackathon at KPRIET & IIC (Certificate No.: KPRIET/SIIH-FC-013), building the CropGuard AI intelligent agriculture platform (SIH PS 26131).",
         "image_url": "/certificates/sih-participation.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
         "display_order": 7,
@@ -352,12 +353,14 @@ DEFAULT_CERTIFICATES = [
         "display_order": 8,
     },
     {
-        "title": "Waste to Health Project Expo Certificate",
-        "issuer": "Waste to Health Project Expo",
+        "title": "Waste to Health / Waste to Wealth Project Expo – ECO DRIP",
+        "issuer": "KPR Institute of Engineering and Technology — Dept. of Science & Humanities",
         "category": "Workshops & Other Achievements",
-        "issued_date": "",
+        "issued_date": "08 September 2026",
         "linkedin_post_url": "",
-        "description": "Presented practical sustainability and engineering ideas at the Waste to Health Project Expo.",
+        "website_url": "https://eco-drip.onrender.com",
+        "repo_url": "https://github.com/kavin236/eco-drip",
+        "description": "Presented ECO DRIP — AI-Powered Soil Monitoring Platform for Waste to Wealth / Waste to Health Project Expo at KPRIET (Certificate No.: ANTK4E-CE000407).",
         "image_url": "/certificates/waste-to-health-expo.jpg",
         "verified_note": "Verified certificate uploaded in JPG format.",
         "display_order": 9,
@@ -512,11 +515,11 @@ DEFAULT_ACTIVITIES = [
         "display_order": 7,
     },
     {
-        "title": "Smart India Hackathon (SIH) Participation",
+        "title": "Smart India Hackathon (SIH) Participation – CropGuard AI",
         "topic_type": "Hackathon",
-        "summary": "Collaborated with peers to analyze real-world engineering problem statements and pitch practical concepts.",
+        "summary": "Participated in Smart India Hackathon 2026 (SIH PS 26131) with Team Neural Nexus, building the CropGuard AI intelligent agriculture platform.",
         "linkedin_post_url": "",
-        "date_label": "Hackathon",
+        "date_label": "10 Sep 2026",
         "display_order": 8,
     },
     {
@@ -528,11 +531,11 @@ DEFAULT_ACTIVITIES = [
         "display_order": 9,
     },
     {
-        "title": "Waste to Health Project Expo",
+        "title": "Waste to Health / Waste to Wealth Project Expo – ECO DRIP",
         "topic_type": "Project Expo",
-        "summary": "Participated in the Waste to Health Project Expo, sharing engineering perspectives on sustainable health solutions.",
+        "summary": "Presented ECO DRIP (AI-Powered Soil Monitoring Website for Waste to Wealth) at KPRIET's Project Expo.",
         "linkedin_post_url": "",
-        "date_label": "Project Expo",
+        "date_label": "08 Sep 2026",
         "display_order": 10,
     },
     {
@@ -600,10 +603,12 @@ DEFAULT_ACHIEVEMENTS = [
         "display_order": 1,
     },
     {
-        "title": "Smart India Hackathon (SIH) Participant",
+        "title": "Smart India Hackathon (SIH) Participant – CropGuard AI",
         "category": "Hackathon",
-        "summary": "Engaged in national-level hackathon problem formulation and collaborative solution design.",
-        "context": "Smart India Hackathon",
+        "summary": "Built and presented CropGuard AI, an intelligent agriculture platform for early crop disease and pest detection under SIH Problem Statement 26131 (Team Neural Nexus).",
+        "context": "Smart India Hackathon (SIH PS 26131) · CropGuard AI",
+        "website_url": "https://cropguard-ai-ngae.onrender.com",
+        "repo_url": "https://github.com/kavin236/cropguard-ai",
         "display_order": 2,
     },
     {
@@ -616,18 +621,13 @@ DEFAULT_ACHIEVEMENTS = [
         "display_order": 3,
     },
     {
-        "title": "Smart Move Hackathon Concept Contributor",
-        "category": "Hackathon",
-        "summary": "Formulated the CropGuard AI smart agriculture and crop disease monitoring concept.",
-        "context": "Smart Move Hackathon",
-        "display_order": 4,
-    },
-    {
-        "title": "Waste to Health Project Expo Participant",
+        "title": "Waste to Health / Waste to Wealth Project Expo – ECO DRIP",
         "category": "Project Expo",
-        "summary": "Showcased sustainability-focused engineering ideas during the institutional project exhibition.",
-        "context": "Waste to Health Project Expo",
-        "display_order": 5,
+        "summary": "Presented ECO DRIP, an AI-powered soil moisture monitoring web platform built for environmental sustainability analytics at KPRIET's Project Expo.",
+        "context": "Waste to Wealth / Waste to Health Project Expo · ECO DRIP",
+        "website_url": "https://eco-drip.onrender.com",
+        "repo_url": "https://github.com/kavin236/eco-drip",
+        "display_order": 4,
     },
 ]
 
@@ -667,6 +667,121 @@ SEED_MIGRATIONS = [
         },
     ),
 ]
+
+
+SEED_MIGRATION_ECODRIP_CROPGUARD = "2026_12_30_ecodrip_cropguard_sih"
+
+
+def _apply_ecodrip_cropguard_sih_migration(conn, now: str) -> None:
+    """One-time migration adding Eco Drip + CropGuard AI links and removing Smart Move concept."""
+    profile_row = conn.execute("SELECT about_highlights FROM portfolio_profile WHERE id = 1").fetchone()
+    if profile_row and profile_row["about_highlights"]:
+        highlights = json.loads(profile_row["about_highlights"])
+        updated_highlights = [
+            h.replace("Smart Move, ", "").replace(", Smart Move", "") for h in highlights
+        ]
+        if updated_highlights != highlights:
+            conn.execute(
+                "UPDATE portfolio_profile SET about_highlights = ?, updated_at = ? WHERE id = 1",
+                (json.dumps(updated_highlights), now),
+            )
+
+    cropguard_proj = next(p for p in DEFAULT_PROJECTS if p["slug"] == "cropguard-ai")
+    conn.execute(
+        """
+        UPDATE projects
+        SET badge = ?, summary = ?, working_principle = ?, applications = ?,
+            technologies = ?, context_note = ?, repo_url = ?, demo_url = ?,
+            is_concept = ?, updated_at = ?
+        WHERE slug = 'cropguard-ai'
+        """,
+        (
+            cropguard_proj["badge"],
+            cropguard_proj["summary"],
+            cropguard_proj["working_principle"],
+            json.dumps(cropguard_proj["applications"]),
+            json.dumps(cropguard_proj["technologies"]),
+            cropguard_proj["context_note"],
+            cropguard_proj["repo_url"],
+            cropguard_proj["demo_url"],
+            cropguard_proj["is_concept"],
+            now,
+        ),
+    )
+
+    cert_updates = {
+        "Smart India Hackathon (SIH) Participation": next(
+            c for c in DEFAULT_CERTIFICATES if c["title"] == "Smart India Hackathon (SIH) Participation – CropGuard AI"
+        ),
+        "Waste to Health Project Expo Certificate": next(
+            c for c in DEFAULT_CERTIFICATES if c["title"] == "Waste to Health / Waste to Wealth Project Expo – ECO DRIP"
+        ),
+    }
+    for old_title, target in cert_updates.items():
+        conn.execute(
+            """
+            UPDATE certificates
+            SET title = ?, issuer = ?, issued_date = ?, website_url = ?, repo_url = ?, description = ?, updated_at = ?
+            WHERE title IN (?, ?)
+            """,
+            (
+                target["title"],
+                target["issuer"],
+                target["issued_date"],
+                target.get("website_url", ""),
+                target.get("repo_url", ""),
+                target["description"],
+                now,
+                old_title,
+                target["title"],
+            ),
+        )
+
+    act_updates = {
+        "Smart India Hackathon (SIH) Participation": next(
+            a for a in DEFAULT_ACTIVITIES if a["title"] == "Smart India Hackathon (SIH) Participation – CropGuard AI"
+        ),
+        "Waste to Health Project Expo": next(
+            a for a in DEFAULT_ACTIVITIES if a["title"] == "Waste to Health / Waste to Wealth Project Expo – ECO DRIP"
+        ),
+    }
+    for old_title, target in act_updates.items():
+        conn.execute(
+            """
+            UPDATE activities
+            SET title = ?, summary = ?, date_label = ?
+            WHERE title IN (?, ?)
+            """,
+            (target["title"], target["summary"], target["date_label"], old_title, target["title"]),
+        )
+
+    conn.execute("DELETE FROM achievements WHERE title = 'Smart Move Hackathon Concept Contributor'")
+    ach_updates = {
+        "Smart India Hackathon (SIH) Participant": next(
+            a for a in DEFAULT_ACHIEVEMENTS if a["title"] == "Smart India Hackathon (SIH) Participant – CropGuard AI"
+        ),
+        "Waste to Health Project Expo Participant": next(
+            a for a in DEFAULT_ACHIEVEMENTS if a["title"] == "Waste to Health / Waste to Wealth Project Expo – ECO DRIP"
+        ),
+    }
+    for old_title, target in ach_updates.items():
+        conn.execute(
+            """
+            UPDATE achievements
+            SET title = ?, summary = ?, context = ?, website_url = ?, repo_url = ?, display_order = ?
+            WHERE title IN (?, ?)
+            """,
+            (
+                target["title"],
+                target["summary"],
+                target["context"],
+                target.get("website_url", ""),
+                target.get("repo_url", ""),
+                target["display_order"],
+                old_title,
+                target["title"],
+            ),
+        )
 
 
 def _insert_certificate(conn, cert: dict, now: str) -> None:
@@ -998,6 +1113,13 @@ def seed_initial_data() -> None:
                 "website_url",
                 now,
                 has_updated_at=False,
+            )
+
+        if SEED_MIGRATION_ECODRIP_CROPGUARD not in applied_keys:
+            _apply_ecodrip_cropguard_sih_migration(conn, now)
+            conn.execute(
+                "INSERT OR IGNORE INTO seed_migrations (migration_key, applied_at) VALUES (?, ?)",
+                (SEED_MIGRATION_ECODRIP_CROPGUARD, now),
             )
 
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)
