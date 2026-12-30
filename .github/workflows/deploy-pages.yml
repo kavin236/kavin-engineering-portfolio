@@ -56,6 +56,8 @@ jobs:
           test -f dist/certificates/ibm-data-fundamentals.jpg
           test -f dist/certificates/ec-council-aie-workshop-webinar.jpg
           test -f dist/certificates/ec-council-ai-agent-hijack-webinar.jpg
+          test -f dist/certificates/simulink-onramp.jpg
+          test -f dist/certificates/simplilearn-salesforce-admin-app-builder.jpg
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

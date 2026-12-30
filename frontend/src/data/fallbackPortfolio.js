@@ -409,6 +409,30 @@ export const FALLBACK_PORTFOLIO = {
       image_url: "/certificates/ec-council-ai-agent-hijack-webinar.jpg",
       verified_note: "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-1826, Date: 18-11-2026) converted to JPG.",
     },
+    {
+      id: 13,
+      title: "Simulink Onramp",
+      issuer: "MathWorks",
+      category: "Engineering & Electronics",
+      issued_date: "9 December 2026",
+      linkedin_post_url: "",
+      description:
+        "100% completion of MathWorks Training Services' self-paced Simulink Onramp course (2 hours) covering block-diagram modeling, signal simulation, and engineering system workflows.",
+      image_url: "/certificates/simulink-onramp.jpg",
+      verified_note: "Verified MathWorks Training Services course completion certificate (9 December 2026) converted to JPG.",
+    },
+    {
+      id: 14,
+      title: "Salesforce Administrator & App Builder",
+      issuer: "Simplilearn SkillUP",
+      category: "Programming & Technology",
+      issued_date: "18 December 2026",
+      linkedin_post_url: "",
+      description:
+        "Certificate of Completion awarded by Simplilearn SkillUP for completing the online course on Salesforce Administrator & App Builder (Certificate Code: 11181192).",
+      image_url: "/certificates/simplilearn-salesforce-admin-app-builder.jpg",
+      verified_note: "Verified Simplilearn SkillUP course completion certificate (Certificate Code: 11181192, Date: 18 December 2026) converted to JPG.",
+    },
   ],
   skills: [
     { id: 1, name: "Basic Electronics", category: "Electronics", level: "Foundational", notes: "Voltage, current, Ohm's law, series/parallel circuits" },
@@ -439,6 +463,8 @@ export const FALLBACK_PORTFOLIO = {
     { id: 12, title: "IBM SkillsBuild – Data Fundamentals Certification", topic_type: "Certification", summary: "Completed IBM SkillsBuild's Data Fundamentals course and earned the Credly-verified digital credential.", linkedin_post_url: "", date_label: "29 Nov 2026" },
     { id: 13, title: "EC-Council Webinar: AI|E Workshop", topic_type: "Webinar", summary: "Attended EC-Council's webinar session on AI|E Workshop presented by Vinay Gupta (Event Code: ECC-AI-2826).", linkedin_post_url: "", date_label: "28 Nov 2026" },
     { id: 14, title: "EC-Council Webinar: Anatomy of an AI Agent Hijack", topic_type: "Webinar", summary: "Attended EC-Council's webinar session on Anatomy of an AI Agent Hijack: breaking multi-agent workflows by Binay Roy & Maria Mehwish (Event Code: ECC-AI-1826).", linkedin_post_url: "", date_label: "18 Nov 2026" },
+    { id: 15, title: "MathWorks Simulink Onramp Certification", topic_type: "Certification", summary: "Completed 100% of MathWorks Training Services' self-paced Simulink Onramp course (2 hours) on block-diagram engineering simulation.", linkedin_post_url: "", date_label: "09 Dec 2026" },
+    { id: 16, title: "Simplilearn SkillUP – Salesforce Administrator & App Builder", topic_type: "Certification", summary: "Completed Simplilearn SkillUP's online course on Salesforce Administrator & App Builder (Certificate Code: 11181192).", linkedin_post_url: "", date_label: "18 Dec 2026" },
   ],
   achievements: [
     {

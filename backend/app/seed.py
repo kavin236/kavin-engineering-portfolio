@@ -406,6 +406,34 @@ DEFAULT_CERTIFICATES = [
         "verified_note": "Verified EC-Council webinar participation certificate (Event Code: ECC-AI-1826, Date: 18-11-2026) converted to JPG.",
         "display_order": 12,
     },
+    {
+        "title": "Simulink Onramp",
+        "issuer": "MathWorks",
+        "category": "Engineering & Electronics",
+        "issued_date": "9 December 2026",
+        "linkedin_post_url": "",
+        "description": (
+            "100% completion of MathWorks Training Services' self-paced Simulink Onramp course (2 hours) "
+            "covering block-diagram modeling, signal simulation, and engineering system workflows."
+        ),
+        "image_url": "/certificates/simulink-onramp.jpg",
+        "verified_note": "Verified MathWorks Training Services course completion certificate (9 December 2026) converted to JPG.",
+        "display_order": 13,
+    },
+    {
+        "title": "Salesforce Administrator & App Builder",
+        "issuer": "Simplilearn SkillUP",
+        "category": "Programming & Technology",
+        "issued_date": "18 December 2026",
+        "linkedin_post_url": "",
+        "description": (
+            "Certificate of Completion awarded by Simplilearn SkillUP for completing the online course on "
+            "Salesforce Administrator & App Builder (Certificate Code: 11181192)."
+        ),
+        "image_url": "/certificates/simplilearn-salesforce-admin-app-builder.jpg",
+        "verified_note": "Verified Simplilearn SkillUP course completion certificate (Certificate Code: 11181192, Date: 18 December 2026) converted to JPG.",
+        "display_order": 14,
+    },
 ]
 
 DEFAULT_SKILLS = [
@@ -539,6 +567,22 @@ DEFAULT_ACTIVITIES = [
         "date_label": "18 Nov 2026",
         "display_order": 14,
     },
+    {
+        "title": "MathWorks Simulink Onramp Certification",
+        "topic_type": "Certification",
+        "summary": "Completed 100% of MathWorks Training Services' self-paced Simulink Onramp course (2 hours) on block-diagram engineering simulation.",
+        "linkedin_post_url": "",
+        "date_label": "09 Dec 2026",
+        "display_order": 15,
+    },
+    {
+        "title": "Simplilearn SkillUP – Salesforce Administrator & App Builder",
+        "topic_type": "Certification",
+        "summary": "Completed Simplilearn SkillUP's online course on Salesforce Administrator & App Builder (Certificate Code: 11181192).",
+        "linkedin_post_url": "",
+        "date_label": "18 Dec 2026",
+        "display_order": 16,
+    },
 ]
 
 DEFAULT_ACHIEVEMENTS = [
@@ -597,17 +641,32 @@ ALLOWED_LINK_BACKFILL_TABLES = {
     ("certificates", "title", "website_url"),
     ("achievements", "title", "website_url"),
 }
-SEED_MIGRATION_2026_12_30 = "2026_12_30_ibm_eccouncil_certs"
-BACKFILL_CERT_TITLES_2026_12_30 = {
-    "Data Fundamentals",
-    "AI|E Workshop (Webinar)",
-    "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)",
-}
-BACKFILL_ACTIVITY_TITLES_2026_12_30 = {
-    "IBM SkillsBuild – Data Fundamentals Certification",
-    "EC-Council Webinar: AI|E Workshop",
-    "EC-Council Webinar: Anatomy of an AI Agent Hijack",
-}
+SEED_MIGRATIONS = [
+    (
+        "2026_12_30_ibm_eccouncil_certs",
+        {
+            "Data Fundamentals",
+            "AI|E Workshop (Webinar)",
+            "Anatomy of an AI Agent Hijack: Breaking Multi-Agent Workflows (Webinar)",
+        },
+        {
+            "IBM SkillsBuild – Data Fundamentals Certification",
+            "EC-Council Webinar: AI|E Workshop",
+            "EC-Council Webinar: Anatomy of an AI Agent Hijack",
+        },
+    ),
+    (
+        "2026_12_30_simulink_salesforce_certs",
+        {
+            "Simulink Onramp",
+            "Salesforce Administrator & App Builder",
+        },
+        {
+            "MathWorks Simulink Onramp Certification",
+            "Simplilearn SkillUP – Salesforce Administrator & App Builder",
+        },
+    ),
+]
 
 
 def _insert_certificate(conn, cert: dict, now: str) -> None:
@@ -823,12 +882,13 @@ def seed_initial_data() -> None:
             has_updated_at=True,
         )
 
-        migration_applied = bool(
-            conn.execute(
-                "SELECT 1 FROM seed_migrations WHERE migration_key = ?",
-                (SEED_MIGRATION_2026_12_30,),
-            ).fetchone()
-        )
+        applied_keys = {
+            row[0]
+            for row in conn.execute("SELECT migration_key FROM seed_migrations").fetchall()
+        }
+        pending_migrations = [m for m in SEED_MIGRATIONS if m[0] not in applied_keys]
+        pending_cert_titles = set().union(*(m[1] for m in pending_migrations)) if pending_migrations else set()
+        pending_activity_titles = set().union(*(m[2] for m in pending_migrations)) if pending_migrations else set()
 
         # Certificates
         if conn.execute("SELECT COUNT(*) FROM certificates").fetchone()[0] == 0:
@@ -854,15 +914,14 @@ def seed_initial_data() -> None:
                     """,
                     (new_cat, title),
                 )
-            if not migration_applied:
-                for cert in DEFAULT_CERTIFICATES:
-                    if cert["title"] not in BACKFILL_CERT_TITLES_2026_12_30:
-                        continue
-                    exists = conn.execute(
-                        "SELECT 1 FROM certificates WHERE title = ?", (cert["title"],)
-                    ).fetchone()
-                    if not exists:
-                        _insert_certificate(conn, cert, now)
+            for cert in DEFAULT_CERTIFICATES:
+                if cert["title"] not in pending_cert_titles:
+                    continue
+                exists = conn.execute(
+                    "SELECT 1 FROM certificates WHERE title = ?", (cert["title"],)
+                ).fetchone()
+                if not exists:
+                    _insert_certificate(conn, cert, now)
             _backfill_external_links(
                 conn,
                 "certificates",
@@ -895,9 +954,9 @@ def seed_initial_data() -> None:
         if conn.execute("SELECT COUNT(*) FROM activities").fetchone()[0] == 0:
             for act in DEFAULT_ACTIVITIES:
                 _insert_activity(conn, act)
-        elif not migration_applied:
+        elif pending_activity_titles:
             for act in DEFAULT_ACTIVITIES:
-                if act["title"] not in BACKFILL_ACTIVITY_TITLES_2026_12_30:
+                if act["title"] not in pending_activity_titles:
                     continue
                 exists = conn.execute(
                     "SELECT 1 FROM activities WHERE title = ?", (act["title"],)
@@ -905,10 +964,10 @@ def seed_initial_data() -> None:
                 if not exists:
                     _insert_activity(conn, act)
 
-        if not migration_applied:
+        for key, _, _ in pending_migrations:
             conn.execute(
                 "INSERT OR IGNORE INTO seed_migrations (migration_key, applied_at) VALUES (?, ?)",
-                (SEED_MIGRATION_2026_12_30, now),
+                (key, now),
             )
 
         # Achievements
